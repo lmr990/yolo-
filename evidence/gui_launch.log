@@ -8,3 +8,4 @@
 [bench_viz_gui-1] libEGL warning: wayland-egl: could not open /dev/dri/renderD129 (没有那个文件或目录)
 [bench_viz_gui-1] This plugin supports grabbing the mouse only for popup windows
 [bench_viz_gui-1] This plugin supports grabbing the mouse only for popup windows
+[INFO] [bench_viz_gui-1]: process has finished cleanly [pid 27]

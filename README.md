@@ -32,6 +32,17 @@ source install/setup.bash
 ~/lmr/bench_viz_ws/start_bench.sh camera_model:=zedm camera_name:=zed2i fov_deg:=110.0
 ```
 
+台架小尺度锥桶默认已覆盖主仓库里偏大的规划门限：`cone_dedupe_radius=0.25`、`cone_assoc_dist=0.50`、`urinay_min_track_width=0.40`、`urinay_max_track_width=2.00`。这些值只通过本工作空间的 launch 传给主仓库节点，不改主仓库配置；若锥距不同可直接覆盖：
+
+```bash
+~/lmr/bench_viz_ws/start_bench.sh \
+  cone_dedupe_radius:=0.20 urinay_min_track_width:=0.30 urinay_verbose:=true
+```
+
+如果状态栏仍显示 `无路径（new_path=False, 点数=0）`，先运行 `tools/sim_chain_probe.py 5` 看 `/urinay/cone_map` 的锥桶数是否被 dedupe 合并；完整说明见 `SIM_BREAKPOINT_REPORT.md` 第 7 节。
+
+注意：修改 launch 后必须**完全退出并重启**一键链路，不能只重启 GUI；urinay 节点名必须保持 `urinay`，否则 `urinay.yaml` 不会生效，规划话题会退回 `/AS/P/tracklimits/partial` 而 GUI 仍然看不到数据。
+
 只开 GUI（例如主链已在别处运行时）：
 
 ```bash

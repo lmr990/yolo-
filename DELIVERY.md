@@ -69,3 +69,7 @@
 - 仿真结论（CPU 推理环境）：`/slam/cone_detection` 仅 0.17 Hz（平均间隔 5.82 s），`cone_mapper` 输入超时 2.0 s 反复清图，建图层虽然 9.95 Hz 但 790 帧全部 0 锥；`/urinay/cone_map`、`/AS/P/pathlimits/partial`、`/planning/midline_path` 全部 0 条。断点在“检测→建图”的时序门限，不是话题名/消息类型。详细报告见 `SIM_BREAKPOINT_REPORT.md`。
 - 算法自检：10 项单元测试 + 离屏 ROS 冒烟全过；合成中线 100/100 帧有效，3 m/5 m σ=0，平均横向=0。仿真真值算法验算：8 锥、原始/建图误差 0.100 m、修正后 ~0 m。
 - 主仓库和 YOLO 模型均未改动；主仓库 HEAD `a95a3c9`，工作树状态与开工前一致。
+- 2026-12-12 20:34 台架截图显示第二处断点：检测/建图/规划三话题均约 10 Hz，但 `new_path=False, 点数=0`。原因是主仓库默认 `cone_id_mapper.dedupe_radius=1.0 m` 会合并台架上约 0.6–0.8 m 间距的左右边界锥，且 `urinay.min_track_width=2.8 m` 会过滤所有台架尺度跨边界边。
+- 只在 `bench_all.launch.py` 内新增参数覆盖：`cone_dedupe_radius=0.25`、`cone_assoc_dist=0.50`、`urinay_min_track_width=0.40`、`urinay_max_track_width=2.00`、`urinay_verbose=false`。`urinay_exec` 改为直接读主仓库已安装配置并叠加覆盖，不改主仓库文件；`colcon build` 与 `--show-args` 已通过。
+- 第二轮截图显示规划话题变成“无数据”。DDS 图显示 `/urinay/cone_map` 有发布者但 urinay 订阅数为 0，`/AS/P/pathlimits/partial` 无发布者，`/AS/P/tracklimits/partial` 有发布者，证明 YAML 参数未生效。根因是上一轮直接启动 urinay 时显式写了 `name="urinay_exec"`，覆盖了构造函数节点名 `urinay`，导致键为 `urinay:` 的配置不匹配。已改为 `name="urinay"` 并重建。
+- 独立后端自检（无相机，合成 16 窄锥）：`input_cones_topic=/urinay/cone_map`、`output_partial_topic=/AS/P/pathlimits/partial`、`min_track_width=0.4` 均生效，`/AS/P/pathlimits/partial` 输出非空 path。证据见 `evidence/backend_selfcheck.txt`。

@@ -22,15 +22,16 @@ from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, LogI
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
     zed_launch = os.path.join(
         get_package_share_directory("yolo_cone_detection"),
         "launch", "zed_real_pipeline.launch.py")
-    urinay_launch = os.path.join(
+    urinay_config = os.path.join(
         get_package_share_directory("urinay"),
-        "launch", "urinay.launch.py")
+        "config", "urinay.yaml")
     bench_launch = os.path.join(
         get_package_share_directory("bench_viz"),
         "launch", "bench_viz.launch.py")
@@ -45,6 +46,15 @@ def generate_launch_description():
     cam_pitch = LaunchConfiguration("cam_pitch")
     fov_deg = LaunchConfiguration("fov_deg")
     surface_correction_m = LaunchConfiguration("surface_correction_m")
+    # Bench-scale overrides.  The main-repo defaults (1.0 m dedupe / 2.8 m
+    # min track width) assume a full-size car; the tabletop cones in the
+    # bench screenshots are ~0.6-0.8 m apart, so those defaults collapse the
+    # two boundaries into one cone and reject every cross-track edge.
+    cone_dedupe_radius = LaunchConfiguration("cone_dedupe_radius")
+    cone_assoc_dist = LaunchConfiguration("cone_assoc_dist")
+    urinay_min_track_width = LaunchConfiguration("urinay_min_track_width")
+    urinay_max_track_width = LaunchConfiguration("urinay_max_track_width")
+    urinay_verbose = LaunchConfiguration("urinay_verbose")
     annotated_topic = LaunchConfiguration("annotated_topic")
     raw_image_topic = LaunchConfiguration("raw_image_topic")
 
@@ -65,6 +75,21 @@ def generate_launch_description():
         DeclareLaunchArgument(
             "surface_correction_m", default_value="0.10",
             description="Front-surface to cone-centre correction; measure on site."),
+        DeclareLaunchArgument(
+            "cone_dedupe_radius", default_value="0.25",
+            description="cone_id_mapper dedupe radius; must be smaller than bench cone spacing."),
+        DeclareLaunchArgument(
+            "cone_assoc_dist", default_value="0.50",
+            description="cone_id_mapper frame-to-frame association distance."),
+        DeclareLaunchArgument(
+            "urinay_min_track_width", default_value="0.40",
+            description="Minimum accepted cross-cone width for bench-scale cones."),
+        DeclareLaunchArgument(
+            "urinay_max_track_width", default_value="2.00",
+            description="Maximum accepted cross-cone width for bench-scale cones."),
+        DeclareLaunchArgument(
+            "urinay_verbose", default_value="false",
+            description="Enable urinay internal report logging for path debugging."),
         DeclareLaunchArgument("annotated_topic", default_value="/yolo/annotated_image"),
         DeclareLaunchArgument(
             "raw_image_topic", default_value="/zed2i/zed_node/rgb/color/rect/image"),
@@ -89,12 +114,30 @@ def generate_launch_description():
             executable="cone_id_mapper_node",
             name="cone_id_mapper_node",
             output="screen",
-            parameters=[planners_config],
+            parameters=[planners_config, {
+                "dedupe_radius": ParameterValue(cone_dedupe_radius, value_type=float),
+                "assoc_dist": ParameterValue(cone_assoc_dist, value_type=float),
+            }],
         ),
 
         # /urinay/cone_map -> /AS/P/pathlimits/partial (PathLimits).
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(urinay_launch),
+        # Started directly (instead of including urinay.launch.py) so the
+        # bench-scale width gates can be overridden without touching the
+        # main repository config file.
+        Node(
+            package="urinay",
+            executable="urinay_exec",
+            # UrinayNode's constructor name is "urinay".  Overriding it to
+            # "urinay_exec" silently disables the YAML parameter block (which
+            # is keyed by "urinay:"), so input/output topics fall back to
+            # defaults and pathlimits/partial never gets a publisher.
+            name="urinay",
+            output="screen",
+            parameters=[urinay_config, {
+                "min_track_width": ParameterValue(urinay_min_track_width, value_type=float),
+                "max_track_width": ParameterValue(urinay_max_track_width, value_type=float),
+                "verbose": ParameterValue(urinay_verbose, value_type=bool),
+            }],
         ),
 
         # Local PySide6 GUI: subscribes only; calls clear_map service on demand.
@@ -112,6 +155,10 @@ def generate_launch_description():
 
         LogInfo(msg=[
             "bench_all: ZED + perception/mapping + urinay + bench_viz GUI started. "
-            "Ctrl+C stops them all."
+            "Bench overrides: cone_dedupe_radius=", cone_dedupe_radius,
+            " cone_assoc_dist=", cone_assoc_dist,
+            " urinay_min_track_width=", urinay_min_track_width,
+            " urinay_max_track_width=", urinay_max_track_width,
+            ". Ctrl+C stops them all."
         ]),
     ])

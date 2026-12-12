@@ -1,0 +1,47 @@
+--- params ---
+String value is: /urinay/cone_map
+String value is: /AS/P/pathlimits/partial
+Double value is: 0.4
+--- path ---
+header:
+  stamp:
+    sec: 1797079982
+    nanosec: 554289510
+  frame_id: track
+new_path: false
+new_close_midpoints: false
+path:
+- x: 1.0
+  y: 0.0
+  z: 0.0
+- x: 1.5
+  y: 0.0
+  z: 0.0
+- x: 2.0
+  y: 0.0
+  z: 0.0
+- x: 2.5
+  y: 0.0
+  z: 0.0
+- x: 3.0
+  y: 0.0
+  z: 0.0
+- x: 3.5
+  y: 0.0
+  z: 0.0
+- x: 4.0
+  y: 0.0
+  z: 0.0
+- x: 4.5
+--- urinay log ---
+
+说明：ROS_DOMAIN_ID=77，独立后端自检；静态 TF track->base_link 单位变换；合成 16 个锥桶位于 x=1..8 m、y=±0.45 m；urinay 输出 /AS/P/pathlimits/partial 非空。
+PATH_MSGS=81 POINTS=13
+  POINT x=1.000 y=0.000
+  POINT x=1.500 y=0.000
+  POINT x=2.000 y=0.000
+  POINT x=2.500 y=0.000
+  POINT x=3.000 y=0.000
+  POINT x=3.500 y=0.000
+  POINT x=4.000 y=0.000
+  POINT x=4.500 y=0.000

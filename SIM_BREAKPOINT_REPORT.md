@@ -187,9 +187,109 @@
 6. 仿真 RGB 话题名与 GUI 默认真实 ZED 话题不同；图像面板未用于轨迹判断。
 7. GUI 截图为离屏抓取的真实话题状态，不是用户桌面窗口截图；X11 根窗口抓取在本会话报“资源暂时不可用”。
 
-## 7. 交付物索引
+## 7. 2026-12-12 20:34 台架实机截图复核：第二处断点
+
+用户提供的台架截图已归档为 `evidence/bench_no_path_screenshot.png`。
+
+### 7.1 截图读数
+
+| 状态行 | 数值 |
+|---|---|
+| 原始检测 | 10.1 Hz，最新 0.1 s，累计 950，frame=track |
+| 建图 | 10.3 Hz，最新 0.1 s，累计 994，frame=track |
+| 规划 | 10.3 Hz，最新 0.1 s，累计 814，frame=track |
+| 中线 | `无路径（new_path=False, 点数=0）` |
+| GUI 图层 | 4 个建图锥（M1–M4），蓝色/橙色各两；详情 M2=(1.577, 0.288) m，σ=0.003 m |
+| 图像 | YOLO 7.9 Hz、ZED 21.1 Hz，实际画面正常 |
+
+这说明台架与仿真的断点不同：
+
+- 仿真断在“检测→建图”，因为 CPU 推理 0.17 Hz 触发 2 s 输入超时；
+- **台架已走到规划节点**：检测、建图、PathLimits 三个话题都稳定 10 Hz，但 `PathLimits.path` 持续为 0 点、`new_path=False`。
+
+### 7.2 为什么规划输出是空
+
+两个主仓库默认值与台架锥桶尺度不匹配，按链路先后都会挡住轨迹：
+
+1. `cone_id_mapper_node` 默认 `dedupe_radius=1.0 m`、`assoc_dist=1.0 m`（`planners/config/urinay.yaml:11-12`）。`cone_id_mapper.py:62-84` 会把距离簇中心 <1.0 m 的锥桶合并。截图里左右边界锥的横向间距约 0.6–0.8 m（M2 y=+0.288，橙色对侧锥在 y≈-0.3～-0.5），因此蓝/橙边界很可能被合成同一个 ID，`/urinay/cone_map` 只剩约 2 个锥。
+2. 即使没有被合并，`urinay` 默认 `min_track_width=2.8 m`（`urinay/config/urinay.yaml:43`）。`WayComputer.cpp:128` 会用 `Edge::trackWidth()` 过滤掉横向宽度 <2.8 m 的边；0.6–0.8 m 的台架锥距会被全部判为“太窄”。没有跨边界边，Delaunay/树搜索无法形成 way，最终 `PathLimits.path` 为空。
+
+这是**台架尺度参数问题**，不是相机/YOLO/GUI 问题；也不是消息没到——规划话题 814 帧已经证明节点在发布。
+
+### 7.3 已在台架工具内做的处理（未改主仓库）
+
+`bench_all.launch.py` 新增可覆盖参数，并在台架一键启动时用更适合小尺度锥桶的默认值：
+
+| 参数 | 新默认 | 作用 |
+|---|---:|---|
+| `cone_dedupe_radius` | 0.25 m | 避免左右边界锥被合成一个 |
+| `cone_assoc_dist` | 0.50 m | 帧间 ID 关联距离，避免跨边界抢 ID |
+| `urinay_min_track_width` | 0.40 m | 接受台架 0.6–0.8 m 的横向锥距 |
+| `urinay_max_track_width` | 2.00 m | 限制过宽的错误边 |
+| `urinay_verbose` | false | 可打开 urinay 内部报告排查 |
+
+实现上没有改主仓库：`cone_id_mapper_node` 和 `urinay_exec` 都仍来自主仓库已安装包，只是在 `bench_viz_ws` 的 launch 里追加 ROS 参数覆盖。`colcon build --packages-select bench_viz` 与 `ros2 launch bench_viz bench_all.launch.py --show-args` 已通过。
+
+### 7.4 复测步骤
+
+1. 重启台架链路：
+   ```bash
+   ~/lmr/bench_viz_ws/start_bench.sh
+   ```
+   新默认会自动生效。若要显式指定：
+   ```bash
+   ~/lmr/bench_viz_ws/start_bench.sh \
+     cone_dedupe_radius:=0.25 cone_assoc_dist:=0.50 \
+     urinay_min_track_width:=0.40 urinay_max_track_width:=2.00 \
+     urinay_verbose:=true
+   ```
+2. 看 GUI 状态栏“中线”是否变成 `有效 | N 点 | ...`。
+3. 若仍无路径，在同一 ROS 域执行 5 s 链路探针，看 `bridge` 一行的 `last_size` 是否仍等于建图锥数：
+   ```bash
+   source /opt/ros/humble/setup.bash
+   source ~/lmr/qutms_ws/install/setup.bash
+   source ~/lmr/bench_viz_ws/install/setup.bash
+   export ROS_DOMAIN_ID=<与 GUI 相同>
+   python3 ~/lmr/bench_viz_ws/tools/sim_chain_probe.py 5 /tmp/bench_probe.json
+   ```
+   - `bridge.last_size < 建图锥数`：继续调小 `cone_dedupe_radius`；
+   - `bridge.last_size` 正常但中线仍 0：继续调小 `urinay_min_track_width`，并看 `urinay_verbose:=true` 日志里的 `FAILSAFE ACTIVATED!` / triangulation 报告。
+
+### 7.5 二次复核：节点名覆盖导致参数文件失效（真正根因）
+
+用户按 7.4 重启后又发来截图（归档为 `evidence/bench_no_path_screenshot2.png`）：建图已有 9 个锥桶，但“规划”行变成红色 `无数据`，中线仍 `无路径`。
+
+在 DDS 图上只读检查到：
+
+| 话题 | Publisher | Subscriber | 说明 |
+|---|---:|---:|---|
+| `/urinay/cone_map` | 1 | 0 | 桥接节点在发，但 urinay 没订阅它 |
+| `/AS/P/pathlimits/partial` | **0** | 1 | GUI 在订阅，但没人发布 |
+| `/AS/P/tracklimits/partial` | **1** | 0 | urinay 实际在用默认输出话题 |
+
+这说明 urinay 的参数文件根本没生效：它在用 `input_cones_topic=/AS/P/ccat/cones`、`output_partial_topic=/AS/P/tracklimits/partial` 这些代码默认值。
+
+原因是我上一轮把 urinay 改成直接 `Node(...)` 启动时写了 `name="urinay_exec"`，而 `UrinayNode` 构造函数里的节点名是 `urinay`（`urinay/src/main.cpp:30`），配置文件的键也是 `urinay:`。`__node:=urinay_exec` 覆盖把 YAML 匹配打断了，所以所有 topic/阈值覆盖都失效。这是**台架工具 launch 的回归 bug**，不是规划算法本身的问题。
+
+修复：`bench_all.launch.py` 里把该节点名改为 `name="urinay"`，与构造函数和配置键一致；已重新 `colcon build --packages-select bench_viz`。
+
+独立后端自检（无相机、ROS_DOMAIN_ID=77，证据 `evidence/backend_selfcheck.txt`）：
+
+- 静态 TF `track -> base_link` 单位变换
+- 合成 16 个锥桶：`x=1..8 m`，`y=±0.45 m`
+- 实测参数：`input_cones_topic=/urinay/cone_map`、`output_partial_topic=/AS/P/pathlimits/partial`、`min_track_width=0.4`
+- `/AS/P/pathlimits/partial` 成功输出非空 path：`x=1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5...`，`y=0`
+
+结论：后端逻辑和台架尺度阈值已经可用；用户只需**完全重启**一键链路，让修正后的 launch 生效。
+
+> 说明：WorkBuddy 会话仍看不到 `/dev/nvidia*`、`/dev/bus/usb`，`nvidia-smi` 也失败，因此我无法在本会话里直接打开 ZED 相机；但 DDS 能读到用户终端里正在运行的链路话题，上述根因和后端自检都是在真实话题图/独立后端上完成的。
+
+## 8. 交付物索引
 
 - 报告：`SIM_BREAKPOINT_REPORT.md`（本文件）
+- 二次截图：`evidence/bench_no_path_screenshot2.png`
+- 后端自检：`evidence/backend_selfcheck.txt`
+- 台架无轨迹截图：`evidence/bench_no_path_screenshot.png`
 - 逐环数据：`evidence/sim_chain_probe.json`、`evidence/sim_chain_probe.log`
 - 仿真日志：`evidence/sim_unified.log`
 - GUI 证据：`evidence/gui_sim_offscreen.png`、`evidence/gui_capture.log`
