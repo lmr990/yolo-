@@ -1,0 +1,356 @@
+{
+  "created_at": "2026-12-12 20:19:47",
+  "truth_set": "sim_small_oval_near_start",
+  "sample_seconds": 10.0,
+  "threshold_m": 0.5,
+  "surface_correction_m": 0.1,
+  "pairs": [
+    {
+      "truth": {
+        "id": "CSV_Y1",
+        "x": -4.4,
+        "y": -1.73,
+        "color": 4,
+        "note": "small_oval.csv"
+      },
+      "measured": {
+        "id": "CSV_Y1",
+        "name": "CSV_Y1",
+        "x": -4.306935137746952,
+        "y": -1.6934085882505059,
+        "color": 4
+      },
+      "dx": 0.09306486225304855,
+      "dy": 0.036591411749494096,
+      "position_error": 0.09999999999999958,
+      "range_truth": 4.7278853624004045,
+      "range_measured": 4.627885362400405,
+      "range_error": -0.09999999999999964,
+      "distance": 0.09999999999999958,
+      "color_ok": true,
+      "sigma": 0.0,
+      "corrected_x": -4.4,
+      "corrected_y": -1.73,
+      "position_error_corrected": 0.0,
+      "range_error_corrected": 0.0,
+      "raw_position_error": 0.09999999999999958,
+      "raw_range_error": -0.09999999999999964,
+      "raw_position_error_corrected": 0.0,
+      "raw_range_error_corrected": 0.0
+    },
+    {
+      "truth": {
+        "id": "CSV_O0",
+        "x": 4.21,
+        "y": 1.69,
+        "color": 2,
+        "note": "small_oval.csv"
+      },
+      "measured": {
+        "id": "CSV_O0",
+        "name": "CSV_O0",
+        "x": 4.117198007597469,
+        "y": 1.6527469436673925,
+        "color": 2
+      },
+      "dx": -0.0928019924025314,
+      "dy": -0.03725305633260745,
+      "position_error": 0.09999999999999959,
+      "range_truth": 4.536540532167656,
+      "range_measured": 4.4365405321676565,
+      "range_error": -0.09999999999999964,
+      "distance": 0.09999999999999959,
+      "color_ok": true,
+      "sigma": 0.0,
+      "corrected_x": 4.21,
+      "corrected_y": 1.6900000000000002,
+      "position_error_corrected": 2.220446049250313e-16,
+      "range_error_corrected": 0.0,
+      "raw_position_error": 0.09999999999999959,
+      "raw_range_error": -0.09999999999999964,
+      "raw_position_error_corrected": 2.220446049250313e-16,
+      "raw_range_error_corrected": 0.0
+    },
+    {
+      "truth": {
+        "id": "CSV_O3",
+        "x": 6.12,
+        "y": -1.86,
+        "color": 2,
+        "note": "small_oval.csv"
+      },
+      "measured": {
+        "id": "CSV_O3",
+        "name": "CSV_O3",
+        "x": 6.024321259051848,
+        "y": -1.830921166966738,
+        "color": 2
+      },
+      "dx": -0.0956787409481521,
+      "dy": 0.029078833033262086,
+      "position_error": 0.09999999999999966,
+      "range_truth": 6.396405240445605,
+      "range_measured": 6.296405240445606,
+      "range_error": -0.09999999999999964,
+      "distance": 0.09999999999999966,
+      "color_ok": true,
+      "sigma": 0.0,
+      "corrected_x": 6.12,
+      "corrected_y": -1.8599999999999999,
+      "position_error_corrected": 2.220446049250313e-16,
+      "range_error_corrected": 0.0,
+      "raw_position_error": 0.09999999999999966,
+      "raw_range_error": -0.09999999999999964,
+      "raw_position_error_corrected": 2.220446049250313e-16,
+      "raw_range_error_corrected": 0.0
+    },
+    {
+      "truth": {
+        "id": "CSV_O1",
+        "x": 4.12,
+        "y": -1.81,
+        "color": 2,
+        "note": "small_oval.csv"
+      },
+      "measured": {
+        "id": "CSV_O1",
+        "name": "CSV_O1",
+        "x": 4.028445574739014,
+        "y": -1.769778274339227,
+        "color": 2
+      },
+      "dx": -0.0915544252609859,
+      "dy": 0.04022172566077309,
+      "position_error": 0.09999999999999973,
+      "range_truth": 4.500055555212624,
+      "range_measured": 4.400055555212624,
+      "range_error": -0.09999999999999964,
+      "distance": 0.09999999999999973,
+      "color_ok": true,
+      "sigma": 0.0,
+      "corrected_x": 4.12,
+      "corrected_y": -1.8099999999999998,
+      "position_error_corrected": 2.220446049250313e-16,
+      "range_error_corrected": 0.0,
+      "raw_position_error": 0.09999999999999973,
+      "raw_range_error": -0.09999999999999964,
+      "raw_position_error_corrected": 2.220446049250313e-16,
+      "raw_range_error_corrected": 0.0
+    },
+    {
+      "truth": {
+        "id": "CSV_B1",
+        "x": -4.79,
+        "y": 1.78,
+        "color": 0,
+        "note": "small_oval.csv"
+      },
+      "measured": {
+        "id": "CSV_B1",
+        "name": "CSV_B1",
+        "x": -4.696262948875749,
+        "y": 1.7451666073066456,
+        "color": 0
+      },
+      "dx": 0.09373705112425146,
+      "dy": -0.03483339269335439,
+      "position_error": 0.09999999999999984,
+      "range_truth": 5.110039138793361,
+      "range_measured": 5.010039138793362,
+      "range_error": -0.09999999999999964,
+      "distance": 0.09999999999999984,
+      "color_ok": true,
+      "sigma": 0.0,
+      "corrected_x": -4.79,
+      "corrected_y": 1.78,
+      "position_error_corrected": 0.0,
+      "range_error_corrected": 0.0,
+      "raw_position_error": 0.09999999999999984,
+      "raw_range_error": -0.09999999999999964,
+      "raw_position_error_corrected": 0.0,
+      "raw_range_error_corrected": 0.0
+    },
+    {
+      "truth": {
+        "id": "CSV_B0",
+        "x": 0.0,
+        "y": 1.75,
+        "color": 0,
+        "note": "small_oval.csv"
+      },
+      "measured": {
+        "id": "CSV_B0",
+        "name": "CSV_B0",
+        "x": 0.0,
+        "y": 1.65,
+        "color": 0
+      },
+      "dx": 0.0,
+      "dy": -0.10000000000000009,
+      "position_error": 0.10000000000000009,
+      "range_truth": 1.75,
+      "range_measured": 1.65,
+      "range_error": -0.10000000000000009,
+      "distance": 0.10000000000000009,
+      "color_ok": true,
+      "sigma": 0.0,
+      "corrected_x": 0.0,
+      "corrected_y": 1.7499999999999998,
+      "position_error_corrected": 2.220446049250313e-16,
+      "range_error_corrected": -2.220446049250313e-16,
+      "raw_position_error": 0.10000000000000009,
+      "raw_range_error": -0.10000000000000009,
+      "raw_position_error_corrected": 2.220446049250313e-16,
+      "raw_range_error_corrected": -2.220446049250313e-16
+    },
+    {
+      "truth": {
+        "id": "CSV_Y0",
+        "x": 0.0,
+        "y": -1.75,
+        "color": 4,
+        "note": "small_oval.csv"
+      },
+      "measured": {
+        "id": "CSV_Y0",
+        "name": "CSV_Y0",
+        "x": 0.0,
+        "y": -1.65,
+        "color": 4
+      },
+      "dx": 0.0,
+      "dy": 0.10000000000000009,
+      "position_error": 0.10000000000000009,
+      "range_truth": 1.75,
+      "range_measured": 1.65,
+      "range_error": -0.10000000000000009,
+      "distance": 0.10000000000000009,
+      "color_ok": true,
+      "sigma": 0.0,
+      "corrected_x": 0.0,
+      "corrected_y": -1.7499999999999998,
+      "position_error_corrected": 2.220446049250313e-16,
+      "range_error_corrected": -2.220446049250313e-16,
+      "raw_position_error": 0.10000000000000009,
+      "raw_range_error": -0.10000000000000009,
+      "raw_position_error_corrected": 2.220446049250313e-16,
+      "raw_range_error_corrected": -2.220446049250313e-16
+    },
+    {
+      "truth": {
+        "id": "CSV_O2",
+        "x": 6.21,
+        "y": 1.64,
+        "color": 2,
+        "note": "small_oval.csv"
+      },
+      "measured": {
+        "id": "CSV_O2",
+        "name": "CSV_O2",
+        "x": 6.113314767224105,
+        "y": 1.614466379750005,
+        "color": 2
+      },
+      "dx": -0.09668523277589536,
+      "dy": -0.02553362024999495,
+      "position_error": 0.10000000000000012,
+      "range_truth": 6.422904327483011,
+      "range_measured": 6.322904327483012,
+      "range_error": -0.09999999999999964,
+      "distance": 0.10000000000000012,
+      "color_ok": true,
+      "sigma": 0.0,
+      "corrected_x": 6.21,
+      "corrected_y": 1.6399999999999997,
+      "position_error_corrected": 2.220446049250313e-16,
+      "range_error_corrected": 0.0,
+      "raw_position_error": 0.10000000000000012,
+      "raw_range_error": -0.09999999999999964,
+      "raw_position_error_corrected": 2.220446049250313e-16,
+      "raw_range_error_corrected": 0.0
+    }
+  ],
+  "false_negatives": [],
+  "false_positives": [],
+  "color_mismatches": [],
+  "color_error_count": 0,
+  "path": {
+    "frames": 100,
+    "valid_frames": 100,
+    "existence_rate": 1.0,
+    "point_count_mean": 3.0,
+    "point_count_min": 3,
+    "point_count_max": 3,
+    "lateral": {
+      "3m": {
+        "count": 100,
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "5m": {
+        "count": 100,
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    "mean_lateral": 0.0
+  },
+  "raw_pair_count": 8,
+  "summary": {
+    "mean_raw_position_error": 0.09999999999999984,
+    "mean_map_position_error": 0.09999999999999984,
+    "mean_corrected_position_error": 1.6653345369377348e-16,
+    "mean_map_range_error": -0.09999999999999976,
+    "mean_corrected_range_error": -5.551115123125783e-17
+  },
+  "groups": [
+    {
+      "label": "0-2 m",
+      "count": 2,
+      "mean_position_error": 0.10000000000000009,
+      "max_position_error": 0.10000000000000009,
+      "mean_abs_range_error": 0.10000000000000009,
+      "max_abs_range_error": 0.10000000000000009,
+      "mean_position_error_corrected": 2.220446049250313e-16,
+      "max_position_error_corrected": 2.220446049250313e-16,
+      "mean_abs_range_error_corrected": 2.220446049250313e-16,
+      "max_abs_range_error_corrected": 2.220446049250313e-16
+    },
+    {
+      "label": "2-4 m",
+      "count": 0,
+      "mean_position_error": 0.0,
+      "max_position_error": 0.0,
+      "mean_abs_range_error": 0.0,
+      "max_abs_range_error": 0.0,
+      "mean_position_error_corrected": 0.0,
+      "max_position_error_corrected": 0.0,
+      "mean_abs_range_error_corrected": 0.0,
+      "max_abs_range_error_corrected": 0.0
+    },
+    {
+      "label": "4-6 m",
+      "count": 4,
+      "mean_position_error": 0.0999999999999997,
+      "max_position_error": 0.09999999999999984,
+      "mean_abs_range_error": 0.09999999999999964,
+      "max_abs_range_error": 0.09999999999999964,
+      "mean_position_error_corrected": 1.1102230246251565e-16,
+      "max_position_error_corrected": 2.220446049250313e-16,
+      "mean_abs_range_error_corrected": 0.0,
+      "max_abs_range_error_corrected": 0.0
+    },
+    {
+      "label": "6 m+",
+      "count": 2,
+      "mean_position_error": 0.0999999999999999,
+      "max_position_error": 0.10000000000000012,
+      "mean_abs_range_error": 0.09999999999999964,
+      "max_abs_range_error": 0.09999999999999964,
+      "mean_position_error_corrected": 2.220446049250313e-16,
+      "max_position_error_corrected": 2.220446049250313e-16,
+      "mean_abs_range_error_corrected": 0.0,
+      "max_abs_range_error_corrected": 0.0
+    }
+  ]
+}

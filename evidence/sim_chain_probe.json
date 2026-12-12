@@ -1,0 +1,110 @@
+{
+  "duration_s": 90.0,
+  "actual_s": 90.207,
+  "stages": {
+    "detection": {
+      "topic": "/slam/cone_detection",
+      "messages": 14,
+      "hz_mean_interval": 0.1718,
+      "hz_window": 0.1718,
+      "mean_interval_s": 5.8198,
+      "max_interval_s": 6.3095,
+      "last_size": 9,
+      "mean_size": 8.357,
+      "max_size": 9,
+      "last_colors": {
+        "3": 4,
+        "0": 2,
+        "4": 3
+      },
+      "new_path_true_messages": 0,
+      "last_valid": false,
+      "first_wall": 1797077869.3394814,
+      "last_wall": 1797077944.9969628
+    },
+    "map": {
+      "topic": "/mapping/cone_map",
+      "messages": 790,
+      "hz_mean_interval": 9.9481,
+      "hz_window": 9.9481,
+      "mean_interval_s": 0.1005,
+      "max_interval_s": 0.1255,
+      "last_size": 0,
+      "mean_size": 0.0,
+      "max_size": 0,
+      "last_colors": {},
+      "new_path_true_messages": 0,
+      "last_valid": false,
+      "first_wall": 1797077869.4211025,
+      "last_wall": 1797077948.732612
+    },
+    "bridge": {
+      "topic": "/urinay/cone_map",
+      "messages": 0,
+      "hz_mean_interval": 0.0,
+      "hz_window": 0.0,
+      "mean_interval_s": null,
+      "max_interval_s": null,
+      "last_size": 0,
+      "mean_size": 0.0,
+      "max_size": 0,
+      "last_colors": {},
+      "new_path_true_messages": 0,
+      "last_valid": false,
+      "first_wall": null,
+      "last_wall": null
+    },
+    "path": {
+      "topic": "/AS/P/pathlimits/partial",
+      "messages": 0,
+      "hz_mean_interval": 0.0,
+      "hz_window": 0.0,
+      "mean_interval_s": null,
+      "max_interval_s": null,
+      "last_size": 0,
+      "mean_size": 0.0,
+      "max_size": 0,
+      "last_colors": {},
+      "new_path_true_messages": 0,
+      "last_valid": false,
+      "first_wall": null,
+      "last_wall": null
+    },
+    "midline": {
+      "topic": "/planning/midline_path",
+      "messages": 0,
+      "hz_mean_interval": 0.0,
+      "hz_window": 0.0,
+      "mean_interval_s": null,
+      "max_interval_s": null,
+      "last_size": 0,
+      "mean_size": 0.0,
+      "max_size": 0,
+      "last_colors": {},
+      "new_path_true_messages": 0,
+      "last_valid": false,
+      "first_wall": null,
+      "last_wall": null
+    },
+    "ground_truth": {
+      "topic": "/ground_truth/global_map",
+      "messages": 4321,
+      "hz_mean_interval": 49.5262,
+      "hz_window": 49.5262,
+      "mean_interval_s": 0.0202,
+      "max_interval_s": 0.0382,
+      "last_size": 61,
+      "mean_size": 61.0,
+      "max_size": 61,
+      "last_colors": {
+        "0": 27,
+        "4": 30,
+        "2": 4
+      },
+      "new_path_true_messages": 0,
+      "last_valid": false,
+      "first_wall": 1797077861.5236213,
+      "last_wall": 1797077948.75009
+    }
+  }
+}

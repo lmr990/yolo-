@@ -14,6 +14,7 @@ def generate_launch_description():
     fov_deg = LaunchConfiguration("fov_deg")
     cam_z = LaunchConfiguration("cam_z")
     cam_pitch = LaunchConfiguration("cam_pitch")
+    surface_correction_m = LaunchConfiguration("surface_correction_m")
 
     return LaunchDescription([
         DeclareLaunchArgument("detection_topic", default_value="/slam/cone_detection"),
@@ -26,6 +27,9 @@ def generate_launch_description():
         DeclareLaunchArgument("fov_deg", default_value="110.0"),
         DeclareLaunchArgument("cam_z", default_value="0.85"),
         DeclareLaunchArgument("cam_pitch", default_value="-0.174533"),
+        DeclareLaunchArgument(
+            "surface_correction_m", default_value="0.10",
+            description="Front-surface to cone-centre correction; measure on site."),
         Node(
             package="bench_viz",
             executable="bench_viz_gui",
@@ -42,6 +46,7 @@ def generate_launch_description():
                 "fov_deg": fov_deg,
                 "cam_z": cam_z,
                 "cam_pitch": cam_pitch,
+                "surface_correction_m": surface_correction_m,
             }],
         ),
     ])

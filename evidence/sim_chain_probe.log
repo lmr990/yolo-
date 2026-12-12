@@ -1,0 +1,200 @@
+[INFO] [1797077859.770310140] [bench_viz_sim_chain_probe]: probe 1/90s {'detection': 0, 'map': 0, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 0}
+[INFO] [1797077860.752186274] [bench_viz_sim_chain_probe]: probe 2/90s {'detection': 0, 'map': 0, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 0}
+[INFO] [1797077861.752482579] [bench_viz_sim_chain_probe]: probe 3/90s {'detection': 0, 'map': 0, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 9}
+[INFO] [1797077862.752353854] [bench_viz_sim_chain_probe]: probe 4/90s {'detection': 0, 'map': 0, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 46}
+[INFO] [1797077863.752291977] [bench_viz_sim_chain_probe]: probe 5/90s {'detection': 0, 'map': 0, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 92}
+[INFO] [1797077864.752581919] [bench_viz_sim_chain_probe]: probe 6/90s {'detection': 0, 'map': 0, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 142}
+[INFO] [1797077865.752405594] [bench_viz_sim_chain_probe]: probe 7/90s {'detection': 0, 'map': 0, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 192}
+[INFO] [1797077866.752235738] [bench_viz_sim_chain_probe]: probe 8/90s {'detection': 0, 'map': 0, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 242}
+[INFO] [1797077867.752447120] [bench_viz_sim_chain_probe]: probe 9/90s {'detection': 0, 'map': 0, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 292}
+[INFO] [1797077868.752242485] [bench_viz_sim_chain_probe]: probe 10/90s {'detection': 0, 'map': 0, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 342}
+[INFO] [1797077869.752484943] [bench_viz_sim_chain_probe]: probe 11/90s {'detection': 1, 'map': 4, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 391}
+[INFO] [1797077870.752345152] [bench_viz_sim_chain_probe]: probe 12/90s {'detection': 1, 'map': 14, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 441}
+[INFO] [1797077871.753134063] [bench_viz_sim_chain_probe]: probe 13/90s {'detection': 1, 'map': 24, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 491}
+[INFO] [1797077872.752514557] [bench_viz_sim_chain_probe]: probe 14/90s {'detection': 1, 'map': 34, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 541}
+[INFO] [1797077873.752351223] [bench_viz_sim_chain_probe]: probe 15/90s {'detection': 1, 'map': 44, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 591}
+[INFO] [1797077874.752306906] [bench_viz_sim_chain_probe]: probe 16/90s {'detection': 1, 'map': 54, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 641}
+[INFO] [1797077875.752221681] [bench_viz_sim_chain_probe]: probe 17/90s {'detection': 2, 'map': 64, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 691}
+[INFO] [1797077876.752230376] [bench_viz_sim_chain_probe]: probe 18/90s {'detection': 2, 'map': 74, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 741}
+[INFO] [1797077877.752522794] [bench_viz_sim_chain_probe]: probe 19/90s {'detection': 2, 'map': 84, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 791}
+[INFO] [1797077878.752328366] [bench_viz_sim_chain_probe]: probe 20/90s {'detection': 2, 'map': 94, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 841}
+[INFO] [1797077879.752393683] [bench_viz_sim_chain_probe]: probe 21/90s {'detection': 2, 'map': 104, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 890}
+[INFO] [1797077880.754204589] [bench_viz_sim_chain_probe]: probe 22/90s {'detection': 3, 'map': 114, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 941}
+[INFO] [1797077881.754465397] [bench_viz_sim_chain_probe]: probe 23/90s {'detection': 3, 'map': 124, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 991}
+[INFO] [1797077882.753321862] [bench_viz_sim_chain_probe]: probe 24/90s {'detection': 3, 'map': 134, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1040}
+[INFO] [1797077883.752431204] [bench_viz_sim_chain_probe]: probe 25/90s {'detection': 3, 'map': 144, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1090}
+[INFO] [1797077884.752632727] [bench_viz_sim_chain_probe]: probe 26/90s {'detection': 3, 'map': 154, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1140}
+[INFO] [1797077885.752529616] [bench_viz_sim_chain_probe]: probe 27/90s {'detection': 3, 'map': 164, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1190}
+[INFO] [1797077886.752598604] [bench_viz_sim_chain_probe]: probe 28/90s {'detection': 4, 'map': 174, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1240}
+[INFO] [1797077887.752464838] [bench_viz_sim_chain_probe]: probe 29/90s {'detection': 4, 'map': 184, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1290}
+[INFO] [1797077888.752497302] [bench_viz_sim_chain_probe]: probe 30/90s {'detection': 4, 'map': 194, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1340}
+[INFO] [1797077889.752475506] [bench_viz_sim_chain_probe]: probe 31/90s {'detection': 4, 'map': 203, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1390}
+[INFO] [1797077890.752760499] [bench_viz_sim_chain_probe]: probe 32/90s {'detection': 4, 'map': 214, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1440}
+[INFO] [1797077891.752549010] [bench_viz_sim_chain_probe]: probe 33/90s {'detection': 4, 'map': 223, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1490}
+[INFO] [1797077892.752639136] [bench_viz_sim_chain_probe]: probe 34/90s {'detection': 5, 'map': 233, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1540}
+[INFO] [1797077893.753253724] [bench_viz_sim_chain_probe]: probe 35/90s {'detection': 5, 'map': 243, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1590}
+[INFO] [1797077894.752711752] [bench_viz_sim_chain_probe]: probe 36/90s {'detection': 5, 'map': 253, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1639}
+[INFO] [1797077895.752349225] [bench_viz_sim_chain_probe]: probe 37/90s {'detection': 5, 'map': 263, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1689}
+[INFO] [1797077896.752359748] [bench_viz_sim_chain_probe]: probe 38/90s {'detection': 5, 'map': 273, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1739}
+[INFO] [1797077897.752302199] [bench_viz_sim_chain_probe]: probe 39/90s {'detection': 6, 'map': 283, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1789}
+[INFO] [1797077898.752227250] [bench_viz_sim_chain_probe]: probe 40/90s {'detection': 6, 'map': 293, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1839}
+[INFO] [1797077899.752526324] [bench_viz_sim_chain_probe]: probe 41/90s {'detection': 6, 'map': 303, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1889}
+[INFO] [1797077900.752436807] [bench_viz_sim_chain_probe]: probe 42/90s {'detection': 6, 'map': 313, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1939}
+[INFO] [1797077901.752467923] [bench_viz_sim_chain_probe]: probe 43/90s {'detection': 6, 'map': 323, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 1988}
+[INFO] [1797077902.752278490] [bench_viz_sim_chain_probe]: probe 44/90s {'detection': 6, 'map': 333, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2038}
+[INFO] [1797077903.752201529] [bench_viz_sim_chain_probe]: probe 45/90s {'detection': 7, 'map': 343, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2088}
+[INFO] [1797077904.752425495] [bench_viz_sim_chain_probe]: probe 46/90s {'detection': 7, 'map': 353, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2138}
+[INFO] [1797077905.753984898] [bench_viz_sim_chain_probe]: probe 47/90s {'detection': 7, 'map': 363, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2188}
+[INFO] [1797077906.752371648] [bench_viz_sim_chain_probe]: probe 48/90s {'detection': 7, 'map': 373, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2237}
+[INFO] [1797077907.752373235] [bench_viz_sim_chain_probe]: probe 49/90s {'detection': 7, 'map': 383, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2287}
+[INFO] [1797077908.752447050] [bench_viz_sim_chain_probe]: probe 50/90s {'detection': 7, 'map': 393, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2336}
+[INFO] [1797077909.752277210] [bench_viz_sim_chain_probe]: probe 51/90s {'detection': 8, 'map': 403, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2385}
+[INFO] [1797077910.752364920] [bench_viz_sim_chain_probe]: probe 52/90s {'detection': 8, 'map': 413, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2435}
+[INFO] [1797077911.752391052] [bench_viz_sim_chain_probe]: probe 53/90s {'detection': 8, 'map': 423, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2485}
+[INFO] [1797077912.752336573] [bench_viz_sim_chain_probe]: probe 54/90s {'detection': 8, 'map': 433, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2535}
+[INFO] [1797077913.752448566] [bench_viz_sim_chain_probe]: probe 55/90s {'detection': 8, 'map': 442, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2585}
+[INFO] [1797077914.752482495] [bench_viz_sim_chain_probe]: probe 56/90s {'detection': 8, 'map': 452, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2634}
+[INFO] [1797077915.752296747] [bench_viz_sim_chain_probe]: probe 57/90s {'detection': 9, 'map': 462, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2684}
+[INFO] [1797077916.752223522] [bench_viz_sim_chain_probe]: probe 58/90s {'detection': 9, 'map': 472, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2734}
+[INFO] [1797077917.752238009] [bench_viz_sim_chain_probe]: probe 59/90s {'detection': 9, 'map': 482, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2784}
+[INFO] [1797077918.752261017] [bench_viz_sim_chain_probe]: probe 60/90s {'detection': 9, 'map': 492, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2834}
+[INFO] [1797077919.752300587] [bench_viz_sim_chain_probe]: probe 61/90s {'detection': 9, 'map': 502, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2884}
+[INFO] [1797077920.752332457] [bench_viz_sim_chain_probe]: probe 62/90s {'detection': 9, 'map': 512, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2933}
+[INFO] [1797077921.752286424] [bench_viz_sim_chain_probe]: probe 63/90s {'detection': 10, 'map': 522, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 2983}
+[INFO] [1797077922.752451425] [bench_viz_sim_chain_probe]: probe 64/90s {'detection': 10, 'map': 532, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3033}
+[INFO] [1797077923.752429679] [bench_viz_sim_chain_probe]: probe 65/90s {'detection': 10, 'map': 542, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3083}
+[INFO] [1797077924.752353087] [bench_viz_sim_chain_probe]: probe 66/90s {'detection': 10, 'map': 552, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3133}
+[INFO] [1797077925.752158050] [bench_viz_sim_chain_probe]: probe 67/90s {'detection': 10, 'map': 562, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3183}
+[INFO] [1797077926.752894208] [bench_viz_sim_chain_probe]: probe 68/90s {'detection': 10, 'map': 572, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3233}
+[INFO] [1797077927.752431740] [bench_viz_sim_chain_probe]: probe 69/90s {'detection': 11, 'map': 582, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3282}
+[INFO] [1797077928.752324488] [bench_viz_sim_chain_probe]: probe 70/90s {'detection': 11, 'map': 592, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3332}
+[INFO] [1797077929.752262911] [bench_viz_sim_chain_probe]: probe 71/90s {'detection': 11, 'map': 602, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3382}
+[INFO] [1797077930.752448328] [bench_viz_sim_chain_probe]: probe 72/90s {'detection': 11, 'map': 612, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3432}
+[INFO] [1797077931.752219815] [bench_viz_sim_chain_probe]: probe 73/90s {'detection': 11, 'map': 622, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3482}
+[INFO] [1797077932.752378764] [bench_viz_sim_chain_probe]: probe 74/90s {'detection': 12, 'map': 632, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3532}
+[INFO] [1797077933.752357824] [bench_viz_sim_chain_probe]: probe 75/90s {'detection': 12, 'map': 642, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3582}
+[INFO] [1797077934.752487346] [bench_viz_sim_chain_probe]: probe 76/90s {'detection': 12, 'map': 652, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3631}
+[INFO] [1797077935.752536903] [bench_viz_sim_chain_probe]: probe 77/90s {'detection': 12, 'map': 662, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3681}
+[INFO] [1797077936.752670790] [bench_viz_sim_chain_probe]: probe 78/90s {'detection': 12, 'map': 671, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3729}
+[INFO] [1797077937.752293779] [bench_viz_sim_chain_probe]: probe 79/90s {'detection': 12, 'map': 681, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3779}
+[INFO] [1797077938.755258079] [bench_viz_sim_chain_probe]: probe 80/90s {'detection': 13, 'map': 691, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3828}
+[INFO] [1797077939.752346439] [bench_viz_sim_chain_probe]: probe 81/90s {'detection': 13, 'map': 701, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3877}
+[INFO] [1797077940.752440322] [bench_viz_sim_chain_probe]: probe 82/90s {'detection': 13, 'map': 711, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3927}
+[INFO] [1797077941.752210984] [bench_viz_sim_chain_probe]: probe 83/90s {'detection': 13, 'map': 721, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 3977}
+[INFO] [1797077942.752599750] [bench_viz_sim_chain_probe]: probe 84/90s {'detection': 13, 'map': 731, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 4026}
+[INFO] [1797077943.752356230] [bench_viz_sim_chain_probe]: probe 85/90s {'detection': 13, 'map': 741, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 4076}
+[INFO] [1797077944.752634626] [bench_viz_sim_chain_probe]: probe 86/90s {'detection': 13, 'map': 750, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 4124}
+[INFO] [1797077945.752817081] [bench_viz_sim_chain_probe]: probe 87/90s {'detection': 14, 'map': 760, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 4174}
+[INFO] [1797077946.752353957] [bench_viz_sim_chain_probe]: probe 88/90s {'detection': 14, 'map': 770, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 4223}
+[INFO] [1797077947.752622105] [bench_viz_sim_chain_probe]: probe 89/90s {'detection': 14, 'map': 780, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 4272}
+[INFO] [1797077948.752575809] [bench_viz_sim_chain_probe]: probe 90/90s {'detection': 14, 'map': 790, 'bridge': 0, 'path': 0, 'midline': 0, 'ground_truth': 4321}
+{
+  "duration_s": 90.0,
+  "actual_s": 90.207,
+  "stages": {
+    "detection": {
+      "topic": "/slam/cone_detection",
+      "messages": 14,
+      "hz_mean_interval": 0.1718,
+      "hz_window": 0.1718,
+      "mean_interval_s": 5.8198,
+      "max_interval_s": 6.3095,
+      "last_size": 9,
+      "mean_size": 8.357,
+      "max_size": 9,
+      "last_colors": {
+        "3": 4,
+        "0": 2,
+        "4": 3
+      },
+      "new_path_true_messages": 0,
+      "last_valid": false,
+      "first_wall": 1797077869.3394814,
+      "last_wall": 1797077944.9969628
+    },
+    "map": {
+      "topic": "/mapping/cone_map",
+      "messages": 790,
+      "hz_mean_interval": 9.9481,
+      "hz_window": 9.9481,
+      "mean_interval_s": 0.1005,
+      "max_interval_s": 0.1255,
+      "last_size": 0,
+      "mean_size": 0.0,
+      "max_size": 0,
+      "last_colors": {},
+      "new_path_true_messages": 0,
+      "last_valid": false,
+      "first_wall": 1797077869.4211025,
+      "last_wall": 1797077948.732612
+    },
+    "bridge": {
+      "topic": "/urinay/cone_map",
+      "messages": 0,
+      "hz_mean_interval": 0.0,
+      "hz_window": 0.0,
+      "mean_interval_s": null,
+      "max_interval_s": null,
+      "last_size": 0,
+      "mean_size": 0.0,
+      "max_size": 0,
+      "last_colors": {},
+      "new_path_true_messages": 0,
+      "last_valid": false,
+      "first_wall": null,
+      "last_wall": null
+    },
+    "path": {
+      "topic": "/AS/P/pathlimits/partial",
+      "messages": 0,
+      "hz_mean_interval": 0.0,
+      "hz_window": 0.0,
+      "mean_interval_s": null,
+      "max_interval_s": null,
+      "last_size": 0,
+      "mean_size": 0.0,
+      "max_size": 0,
+      "last_colors": {},
+      "new_path_true_messages": 0,
+      "last_valid": false,
+      "first_wall": null,
+      "last_wall": null
+    },
+    "midline": {
+      "topic": "/planning/midline_path",
+      "messages": 0,
+      "hz_mean_interval": 0.0,
+      "hz_window": 0.0,
+      "mean_interval_s": null,
+      "max_interval_s": null,
+      "last_size": 0,
+      "mean_size": 0.0,
+      "max_size": 0,
+      "last_colors": {},
+      "new_path_true_messages": 0,
+      "last_valid": false,
+      "first_wall": null,
+      "last_wall": null
+    },
+    "ground_truth": {
+      "topic": "/ground_truth/global_map",
+      "messages": 4321,
+      "hz_mean_interval": 49.5262,
+      "hz_window": 49.5262,
+      "mean_interval_s": 0.0202,
+      "max_interval_s": 0.0382,
+      "last_size": 61,
+      "mean_size": 61.0,
+      "max_size": 61,
+      "last_colors": {
+        "0": 27,
+        "4": 30,
+        "2": 4
+      },
+      "new_path_true_messages": 0,
+      "last_valid": false,
+      "first_wall": 1797077861.5236213,
+      "last_wall": 1797077948.75009
+    }
+  }
+}

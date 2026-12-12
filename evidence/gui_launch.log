@@ -1,0 +1,10 @@
+[INFO] [launch]: All log files can be found below /home/lmr/.ros/log/2026-12-12-20-15-43-042239-lmr-26
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [bench_viz_gui-1]: process started with pid [27]
+[bench_viz_gui-1] qt.qpa.theme.dbus: Session DBus not running.
+[bench_viz_gui-1] qt.qpa.theme.dbus: Application will not react to setting changes.
+[bench_viz_gui-1]  Check your DBus installation.
+[bench_viz_gui-1] [INFO] [1797077749.295353484] [bench_viz_gui]: bench_viz_gui ready: detection=/slam/cone_detection map=/mapping/cone_map path=/AS/P/pathlimits/partial annotated=/yolo/annotated_image raw=/zed2i/zed_node/rgb/color/rect/image clear=/cone_mapper/clear_map
+[bench_viz_gui-1] libEGL warning: wayland-egl: could not open /dev/dri/renderD129 (没有那个文件或目录)
+[bench_viz_gui-1] This plugin supports grabbing the mouse only for popup windows
+[bench_viz_gui-1] This plugin supports grabbing the mouse only for popup windows

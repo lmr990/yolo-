@@ -1,0 +1,308 @@
+[INFO] [launch]: All log files can be found below /home/lmr/.ros/log/2026-12-12-20-13-06-066748-lmr-27
+[INFO] [launch]: Default logging verbosity is set to INFO
+warning: Using load_yaml() directly is deprecated. Use xacro.load_yaml() instead.
+[INFO] [gzserver-1]: process started with pid [28]
+[INFO] [spawn_entity.py-2]: process started with pid [30]
+[INFO] [joint_state_publisher-3]: process started with pid [32]
+[INFO] [robot_state_publisher-4]: process started with pid [34]
+[INFO] [yolo_detector_node-5]: process started with pid [36]
+[INFO] [cone_mapper_node-6]: process started with pid [38]
+[INFO] [cone_id_mapper_node-7]: process started with pid [40]
+[INFO] [urinay_exec-8]: process started with pid [42]
+[INFO] [urinay_path_bridge_node-9]: process started with pid [44]
+[INFO] [path_tracker_node-10]: process started with pid [46]
+[INFO] [safety_watchdog_node-11]: process started with pid [48]
+[cone_id_mapper_node-7] [INFO] [1797077590.875442137] [cone_id_mapper_node]: ---ConeIdMapper node initialised---
+[spawn_entity.py-2] [WARN] [1797077591.278123897] [spawn_robot]: '-spawn_service_timeout' is deprecated, use '-timeout' instead
+[cone_mapper_node-6] [INFO] [1797077591.567217729] [cone_mapper_node]: ---Cone mapper initialised: slam/cone_detection -> /mapping/cone_map (merge_radius=0.5m, min_obs=3, confirm=4obs/1.0s/0.15m, gate=2.5*sigma cap 0.4m, tentative_age=5.0s)---
+[path_tracker_node-10] [INFO] [1797077591.671622421] [path_tracker_node]: ---Path tracker initialised (50Hz, Ld=2.0-8.0m, slip=off)---
+[safety_watchdog_node-11] [INFO] [1797077591.683740470] [safety_watchdog_node]: ---Safety watchdog initialised (path timeout 2.0s wall-clock)---
+[urinay_path_bridge_node-9] [INFO] [1797077591.736351105] [urinay_path_bridge_node]: ---UrinayPathBridge node initialised---
+[yolo_detector_node-5] [INFO] [1797077592.378111839] [yolo_detector_node]: Loading YOLO model (this may take a few seconds)...
+[gzserver-1] amdgpu: drmGetDevice2 failed.
+[gzserver-1] Failed to create /root/.cache for shader cache (Permission denied)---disabling.
+[safety_watchdog_node-11] [ERROR] [1797077594.810957964] [safety_watchdog_node]: Watchdog triggered: no path received since start. Commanding stop.
+[safety_watchdog_node-11] [INFO] [1797077594.811729388] [safety_watchdog_node]: stop command active (no path since start)
+[INFO] [spawn_entity.py-2]: process has finished cleanly [pid 30]
+[gzserver-1] [INFO] [1797077595.701215350] [zed_camera_plugin]: Publishing camera info to [/zed2i/zed_node/rgb/camera_info]
+[gzserver-1] [INFO] [1797077595.704123531] [zed_camera_plugin]: Publishing depth camera info to [/zed2i/zed_node/depth/camera_info]
+[gzserver-1] [INFO] [1797077595.704888636] [zed_camera_plugin]: Publishing pointcloud to [/zed2i/zed_node/point_cloud/cloud_registered]
+[gzserver-1] [INFO] [1797077595.858702079] [race_car]: RaceCarPlugin Loaded
+[gzserver-1] [INFO] [1797077595.886984533] [cone_detection]: ConeDetectionPlugin Loaded
+[yolo_detector_node-5] YOLOv5 🚀 2026-10-25 Python-3.10.12 torch-2.5.1+cu121 CPU
+[yolo_detector_node-5] 
+[safety_watchdog_node-11] [INFO] [1797077596.882188258] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] Fusing layers... 
+[yolo_detector_node-5] YOLOv5s-BiFPNs-SPD-a2 summary: 185 layers, 6469179 parameters, 0 gradients, 31.5 GFLOPs
+[yolo_detector_node-5] [INFO] [1797077597.489517501] [yolo_detector_node]: YOLO model loaded in 5.11s. Classes: {0: 'red', 1: 'blue', 2: 'yellow'}
+[yolo_detector_node-5] [INFO] [1797077597.490192678] [yolo_detector_node]: ---YOLO detector node initialised---
+[yolo_detector_node-5] [WARN] [1797077597.499593632] [yolo_detector_node]: Depth/RGB stamp mismatch 0.201s; detections may be misplaced while moving
+[safety_watchdog_node-11] [INFO] [1797077598.904131606] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077600.905923148] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077602.913256631] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077603.211312531] [yolo_detector_node]: TF track<-zed2i_depth_camera_frame unavailable, skipping frame
+[yolo_detector_node-5] [INFO] [1797077603.211918458] [yolo_detector_node]: raw_detections=10 cones=0 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=0 | infer: 5509.0ms | FPS: 0.1
+[cone_mapper_node-6] [INFO] [1797077603.309337686] [cone_mapper_node]: map: 0/0 cones (0 tentative, 0 detections) {}
+[safety_watchdog_node-11] [INFO] [1797077604.918505006] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077605.218892430] [cone_mapper_node]: No detections for 2.0s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077606.941051363] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077608.364173126] [cone_mapper_node]: map: 0/0 cones (0 tentative, 0 detections) {}
+[safety_watchdog_node-11] [INFO] [1797077608.955686289] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077609.374649886] [yolo_detector_node]: TF track<-zed2i_depth_camera_frame unavailable, skipping frame
+[yolo_detector_node-5] [INFO] [1797077609.375312450] [yolo_detector_node]: raw_detections=10 cones=0 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=0 | infer: 5955.5ms | FPS: 0.1
+[safety_watchdog_node-11] [INFO] [1797077610.960828694] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077611.462016370] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077612.964638515] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077613.365290326] [cone_mapper_node]: map: 0/0 cones (0 tentative, 0 detections) {}
+[safety_watchdog_node-11] [INFO] [1797077614.975664298] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077615.247754243] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077615.249883016] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=1 | infer: 5766.8ms | FPS: 0.1
+[safety_watchdog_node-11] [INFO] [1797077617.073149457] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077617.278944445] [cone_mapper_node]: No detections for 2.0s (> 2.0s); clearing cone map
+[cone_mapper_node-6] [INFO] [1797077618.397872803] [cone_mapper_node]: map: 0/0 cones (0 tentative, 9 detections) {'created': 9}
+[safety_watchdog_node-11] [INFO] [1797077619.099788334] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077621.108451780] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077621.188825978] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077621.190628376] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=2 | infer: 5832.7ms | FPS: 0.1
+[safety_watchdog_node-11] [INFO] [1797077623.110947929] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077623.211065326] [cone_mapper_node]: No detections for 2.0s (> 2.0s); clearing cone map
+[cone_mapper_node-6] [INFO] [1797077623.410942736] [cone_mapper_node]: map: 0/0 cones (0 tentative, 18 detections) {'created': 18}
+[safety_watchdog_node-11] [INFO] [1797077625.119257981] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077626.972914691] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077626.975134899] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=3 | infer: 5662.5ms | FPS: 0.1
+[safety_watchdog_node-11] [INFO] [1797077627.130352964] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077628.433751209] [cone_mapper_node]: map: 0/9 cones (9 tentative, 27 detections) {'created': 27}
+[cone_mapper_node-6] [WARN] [1797077629.032004104] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077629.132231248] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077631.140902316] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077632.790327111] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077632.792113681] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=4 | infer: 5709.9ms | FPS: 0.1
+[safety_watchdog_node-11] [INFO] [1797077633.146220493] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077633.450050481] [cone_mapper_node]: map: 0/9 cones (9 tentative, 36 detections) {'created': 36}
+[cone_mapper_node-6] [WARN] [1797077634.854502036] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077635.153966003] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077637.193106501] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077638.496797620] [cone_mapper_node]: map: 0/0 cones (0 tentative, 36 detections) {'created': 36}
+[yolo_detector_node-5] [WARN] [1797077638.692367981] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077638.694349559] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=5 | infer: 5794.6ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077639.198593869] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077640.701001576] [cone_mapper_node]: No detections for 2.0s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077641.200863456] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077643.204957198] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077643.508480853] [cone_mapper_node]: map: 0/0 cones (0 tentative, 45 detections) {'created': 45}
+[yolo_detector_node-5] [WARN] [1797077644.463779309] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077644.466294169] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=6 | infer: 5663.3ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077645.207113908] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077646.507389386] [cone_mapper_node]: No detections for 2.0s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077647.209859086] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077648.511760188] [cone_mapper_node]: map: 0/0 cones (0 tentative, 54 detections) {'created': 54}
+[safety_watchdog_node-11] [INFO] [1797077649.212783535] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077650.205756384] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077650.207630310] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=7 | infer: 5633.6ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077651.216523283] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077652.224046954] [cone_mapper_node]: No detections for 2.0s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077653.218413731] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077653.530426233] [cone_mapper_node]: map: 0/0 cones (0 tentative, 63 detections) {'created': 63}
+[safety_watchdog_node-11] [INFO] [1797077655.224895681] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [yolo-timing] h2d=0.2ms infer=5627.9ms nms=0.6ms device=cpu
+[yolo_detector_node-5] [WARN] [1797077655.942916064] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077655.946025291] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=8 | infer: 5629.6ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077657.228944448] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077658.035422882] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[cone_mapper_node-6] [INFO] [1797077658.543275047] [cone_mapper_node]: map: 0/0 cones (0 tentative, 72 detections) {'created': 72}
+[safety_watchdog_node-11] [INFO] [1797077659.253965224] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077661.267197624] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077662.196158501] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077662.198140689] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=9 | infer: 6143.8ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077663.286315559] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077663.588085632] [cone_mapper_node]: map: 0/9 cones (9 tentative, 81 detections) {'created': 81}
+[cone_mapper_node-6] [WARN] [1797077664.288050774] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077665.287429027] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077667.302549324] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [INFO] [1797077668.140911803] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=10 | infer: 5856.0ms | FPS: 0.2
+[cone_mapper_node-6] [INFO] [1797077668.627120630] [cone_mapper_node]: map: 0/9 cones (9 tentative, 90 detections) {'created': 90}
+[safety_watchdog_node-11] [INFO] [1797077669.319687417] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077670.230119833] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077671.340685243] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077673.365432563] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077673.698726076] [cone_mapper_node]: map: 0/0 cones (0 tentative, 90 detections) {'created': 90}
+[yolo_detector_node-5] [WARN] [1797077674.667454584] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077674.670132836] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=11 | infer: 6419.2ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077675.407585317] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077676.710181487] [cone_mapper_node]: No detections for 2.0s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077677.414118285] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077678.720431621] [cone_mapper_node]: map: 0/0 cones (0 tentative, 99 detections) {'created': 99}
+[safety_watchdog_node-11] [INFO] [1797077679.424175218] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077680.479815382] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077680.482064560] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=12 | infer: 5702.9ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077681.425009526] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077682.525060166] [cone_mapper_node]: No detections for 2.0s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077683.437018872] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077683.735718420] [cone_mapper_node]: map: 0/0 cones (0 tentative, 108 detections) {'created': 108}
+[safety_watchdog_node-11] [INFO] [1797077685.465520217] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077686.327528265] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077686.329332575] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=13 | infer: 5740.4ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077687.477456587] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077688.382083172] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[cone_mapper_node-6] [INFO] [1797077688.785879313] [cone_mapper_node]: map: 0/0 cones (0 tentative, 117 detections) {'created': 117}
+[safety_watchdog_node-11] [INFO] [1797077689.491019854] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077691.514249029] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077692.303618853] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077692.305632168] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=14 | infer: 5826.7ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077693.533923983] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077693.835746455] [cone_mapper_node]: map: 0/9 cones (9 tentative, 126 detections) {'created': 126}
+[cone_mapper_node-6] [WARN] [1797077694.343888580] [cone_mapper_node]: No detections for 2.0s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077695.551066546] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077697.575586399] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077698.643045201] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077698.645535000] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=15 | infer: 6231.6ms | FPS: 0.2
+[cone_mapper_node-6] [INFO] [1797077698.890922739] [cone_mapper_node]: map: 0/9 cones (9 tentative, 135 detections) {'created': 135}
+[safety_watchdog_node-11] [INFO] [1797077699.596919008] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077700.697838629] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077701.600348528] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077703.609089314] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077703.925734020] [cone_mapper_node]: map: 0/0 cones (0 tentative, 135 detections) {'created': 135}
+[yolo_detector_node-5] [WARN] [1797077704.599524346] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077704.602052866] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=16 | infer: 5847.0ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077705.633248595] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077706.643306401] [cone_mapper_node]: No detections for 2.0s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077707.653948669] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077708.991687777] [cone_mapper_node]: map: 0/0 cones (0 tentative, 144 detections) {'created': 144}
+[safety_watchdog_node-11] [INFO] [1797077709.734127236] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077711.017803971] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077711.019620217] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=17 | infer: 6291.5ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077711.821277483] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077713.027742890] [cone_mapper_node]: No detections for 2.0s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077713.829041377] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077714.029992233] [cone_mapper_node]: map: 0/0 cones (0 tentative, 153 detections) {'created': 153}
+[safety_watchdog_node-11] [INFO] [1797077715.845584904] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [yolo-timing] h2d=0.3ms infer=5964.2ms nms=1.4ms device=cpu
+[yolo_detector_node-5] [WARN] [1797077717.093919277] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077717.095972433] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=18 | infer: 5967.0ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077717.881661327] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077719.086663050] [cone_mapper_node]: map: 0/9 cones (9 tentative, 162 detections) {'created': 162}
+[cone_mapper_node-6] [WARN] [1797077719.185565591] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077719.887646622] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077721.895324152] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077723.040383209] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077723.042545583] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=19 | infer: 5839.0ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077723.912873830] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077724.117405913] [cone_mapper_node]: map: 0/9 cones (9 tentative, 171 detections) {'created': 171}
+[cone_mapper_node-6] [WARN] [1797077725.120026389] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077725.928685720] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077727.972850624] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077729.190418605] [cone_mapper_node]: map: 0/0 cones (0 tentative, 171 detections) {'created': 171}
+[yolo_detector_node-5] [WARN] [1797077729.352732274] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077729.355053193] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=20 | infer: 6204.7ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077729.995567840] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077731.400499871] [cone_mapper_node]: No detections for 2.0s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077732.008004406] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077734.024550550] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077734.226811499] [cone_mapper_node]: map: 0/0 cones (0 tentative, 180 detections) {'created': 180}
+[yolo_detector_node-5] [WARN] [1797077735.584580228] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077735.586649814] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=21 | infer: 6124.5ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077736.060492607] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077737.669727449] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077738.074199710] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077739.296058949] [cone_mapper_node]: map: 0/0 cones (0 tentative, 189 detections) {'created': 189}
+[safety_watchdog_node-11] [INFO] [1797077740.110123523] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077742.107058172] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077742.109088534] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=22 | infer: 6413.2ms | FPS: 0.2
+[yolo_detector_node-5] [WARN] [1797077742.111519332] [yolo_detector_node]: Depth/RGB stamp mismatch 6.400s; detections may be misplaced while moving
+[safety_watchdog_node-11] [INFO] [1797077742.156819281] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077744.190577909] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077744.192218853] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[cone_mapper_node-6] [INFO] [1797077744.391579857] [cone_mapper_node]: map: 0/0 cones (0 tentative, 198 detections) {'created': 198}
+[safety_watchdog_node-11] [INFO] [1797077746.274907426] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077748.294489030] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077748.547894321] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077748.550492579] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=23 | infer: 6334.4ms | FPS: 0.2
+[cone_mapper_node-6] [INFO] [1797077749.396513351] [cone_mapper_node]: map: 0/9 cones (9 tentative, 207 detections) {'created': 207}
+[safety_watchdog_node-11] [INFO] [1797077750.308303402] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077750.613401699] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077752.332302709] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077754.388385754] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077754.490050520] [cone_mapper_node]: map: 0/0 cones (0 tentative, 207 detections) {'created': 207}
+[yolo_detector_node-5] [WARN] [1797077754.914566710] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077754.917600100] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=24 | infer: 6256.6ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077756.399018198] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077756.999385968] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077758.433461076] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077759.537537705] [cone_mapper_node]: map: 0/0 cones (0 tentative, 216 detections) {'created': 216}
+[safety_watchdog_node-11] [INFO] [1797077760.467454094] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077761.218159178] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077761.220730505] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=25 | infer: 6194.3ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077762.473386125] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077763.278749658] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077764.500771848] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077764.602645503] [cone_mapper_node]: map: 0/0 cones (0 tentative, 225 detections) {'created': 225}
+[safety_watchdog_node-11] [INFO] [1797077766.528176443] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077767.810288049] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077767.813155671] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=26 | infer: 6437.4ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077768.560726706] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077769.678952925] [cone_mapper_node]: map: 0/9 cones (9 tentative, 234 detections) {'created': 234}
+[cone_mapper_node-6] [WARN] [1797077769.881248373] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077770.584146197] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077772.607849231] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077774.139884046] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077774.142157571] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=27 | infer: 6214.1ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077774.629008653] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077774.730296417] [cone_mapper_node]: map: 0/9 cones (9 tentative, 243 detections) {'created': 243}
+[cone_mapper_node-6] [WARN] [1797077776.235662697] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077776.637650596] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077778.670637539] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077779.779475353] [cone_mapper_node]: map: 0/0 cones (0 tentative, 243 detections) {'created': 243}
+[yolo_detector_node-5] [yolo-timing] h2d=0.2ms infer=6195.1ms nms=1.1ms device=cpu
+[yolo_detector_node-5] [WARN] [1797077780.525203279] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077780.527512597] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=28 | infer: 6197.4ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077780.693116681] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077782.609073206] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077782.712115285] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077784.744573170] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077784.847120546] [cone_mapper_node]: map: 0/0 cones (0 tentative, 252 detections) {'created': 252}
+[safety_watchdog_node-11] [INFO] [1797077786.838289324] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077787.131123899] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077787.133533387] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=29 | infer: 6494.8ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077788.867556190] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077789.182019938] [cone_mapper_node]: No detections for 2.0s (> 2.0s); clearing cone map
+[cone_mapper_node-6] [INFO] [1797077789.933724357] [cone_mapper_node]: map: 0/0 cones (0 tentative, 261 detections) {'created': 261}
+[safety_watchdog_node-11] [INFO] [1797077790.965828766] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077793.005681028] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077793.681115779] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077793.684129234] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=30 | infer: 6438.3ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077795.010666332] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077795.012418781] [cone_mapper_node]: map: 0/9 cones (9 tentative, 270 detections) {'created': 270}
+[cone_mapper_node-6] [WARN] [1797077795.717089387] [cone_mapper_node]: No detections for 2.0s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077797.027026930] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077799.040488594] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077799.794038678] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077799.795914340] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=31 | infer: 6003.1ms | FPS: 0.2
+[cone_mapper_node-6] [INFO] [1797077800.054403399] [cone_mapper_node]: map: 0/9 cones (9 tentative, 279 detections) {'created': 279}
+[safety_watchdog_node-11] [INFO] [1797077801.052123303] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077801.855422405] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077803.075842745] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077805.095600442] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077805.095764476] [cone_mapper_node]: map: 0/0 cones (0 tentative, 279 detections) {'created': 279}
+[yolo_detector_node-5] [WARN] [1797077805.879703560] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077805.881623629] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=32 | infer: 5928.6ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077807.125226218] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077807.930512078] [cone_mapper_node]: No detections for 2.0s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077809.134282621] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077810.143714807] [cone_mapper_node]: map: 0/0 cones (0 tentative, 288 detections) {'created': 288}
+[safety_watchdog_node-11] [INFO] [1797077811.159102375] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077811.869272347] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077811.871745310] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=33 | infer: 5880.9ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077813.179129315] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [WARN] [1797077813.893573689] [cone_mapper_node]: No detections for 2.0s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077815.216875713] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077815.217165234] [cone_mapper_node]: map: 0/0 cones (0 tentative, 297 detections) {'created': 297}
+[safety_watchdog_node-11] [INFO] [1797077817.246037765] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077818.483557241] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077818.485757344] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=34 | infer: 6505.5ms | FPS: 0.2
+[safety_watchdog_node-11] [INFO] [1797077819.272582582] [safety_watchdog_node]: stop command active (no path since start)
+[cone_mapper_node-6] [INFO] [1797077820.280377267] [cone_mapper_node]: map: 0/9 cones (9 tentative, 306 detections) {'created': 306}
+[cone_mapper_node-6] [WARN] [1797077820.579316671] [cone_mapper_node]: No detections for 2.1s (> 2.0s); clearing cone map
+[safety_watchdog_node-11] [INFO] [1797077821.297871671] [safety_watchdog_node]: stop command active (no path since start)
+[safety_watchdog_node-11] [INFO] [1797077823.327477322] [safety_watchdog_node]: stop command active (no path since start)
+[yolo_detector_node-5] [WARN] [1797077824.697393753] [yolo_detector_node]: TF at image stamp unavailable, using latest (motion smear possible)
+[yolo_detector_node-5] [INFO] [1797077824.700157102] [yolo_detector_node]: raw_detections=10 cones=9 no_depth_dropped=0 size_gate_dropped=0 dupes_dropped=35 | infer: 6104.7ms | FPS: 0.2

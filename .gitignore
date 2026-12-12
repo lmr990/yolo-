@@ -11,6 +11,8 @@ __pycache__/
 .build_tmp/
 *.tmp
 *.log
+# Simulation evidence logs are part of the breakpoint report.
+!evidence/*.log
 
 # Editor / OS files
 .DS_Store

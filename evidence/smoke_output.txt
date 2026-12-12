@@ -1,0 +1,10 @@
+SMOKE clear request: True
+SMOKE capture started
+SMOKE stats: {'detection': (132, 10.2), 'map': (132, 10.4), 'path': (132, 10.4), 'image_annotated': (130, 10.0), 'image_raw': (130, 10.0)}
+SMOKE mapped: 5 raw: 5 path points: 9
+SMOKE clear state: True service ready: True
+SMOKE images: {'image_annotated': (320, 240, 'bgr8'), 'image_raw': (320, 240, 'bgr8')}
+SMOKE report pairs: 5 false neg: 0 false pos: 0 groups: [1, 1, 2, 1] max err: 0.0
+SMOKE colour errors: 0 raw pairs: 5 surface correction: 0.1
+SMOKE summary: {'mean_raw_position_error': 0.0, 'mean_map_position_error': 0.0, 'mean_corrected_position_error': 0.1, 'mean_map_range_error': 0.0, 'mean_corrected_range_error': 0.1}
+SMOKE path: {'frames': 100, 'valid_frames': 100, 'existence_rate': 1.0, 'point_count_mean': 9.0}

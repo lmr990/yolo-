@@ -1,0 +1,11 @@
+[INFO] [1797077951.727637934] [bench_viz_gui]: bench_viz_gui ready: detection=/slam/cone_detection map=/mapping/cone_map path=/AS/P/pathlimits/partial annotated=/yolo/annotated_image raw=/zed2i/zed_node/rgb/color/rect/image clear=/cone_mapper/clear_map
+This plugin does not support propagateSizeHints()
+GUI_CAPTURE: /home/lmr/lmr/bench_viz_ws/evidence/gui_sim_offscreen.png
+GUI_STATUS:
+  detection: 5.0 Hz | 最新 1.8 s | 累计 2 | frame=track
+  map: 10.1 Hz | 最新 0.0 s | 累计 148 | frame=track
+  path: 无数据
+  midline: 无路径
+  mapped cones: 0
+  raw cones: 9
+  path points: 0

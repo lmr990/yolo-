@@ -40,13 +40,49 @@ COLOR_HEX = {
 DISTANCE_GROUPS = ((0.0, 2.0, "0-2 m"), (2.0, 4.0, "2-4 m"),
                    (4.0, 6.0, "4-6 m"), (6.0, float("inf"), "6 m+"))
 
+# Default surface-to-centre correction.  The ZED depth lands on the front
+# surface of a cone; the tape-measure truth is the cone centre.  A small cone
+# is roughly 0.2 m wide, so half of that is ~0.10 m.  This MUST be re-measured
+# on site for the cones actually used.
+DEFAULT_SURFACE_CORRECTION_M = 0.10
+ID_RADIUS_GROWTH_FACTOR = 0.08
+
 
 def color_name(color: int) -> str:
     return COLOR_NAMES.get(int(color), f"未知({color})")
 
 
+def color_family(color: int) -> int:
+    """Colour family used for truth/measurement compatibility.
+
+    ORANGE_BIG and ORANGE_SMALL are treated as the same family so that a
+    size-label difference does not masquerade as a blue/yellow mismatch.
+    """
+    value = int(color)
+    if value == ORANGE_BIG or value == ORANGE_SMALL:
+        return ORANGE_SMALL
+    return value
+
+
+def colors_compatible(truth_color: int, measured_color: int) -> bool:
+    """UNKNOWN is compatible with anything; known colours must match family."""
+    tc, mc = int(truth_color), int(measured_color)
+    if tc == UNKNOWN or mc == UNKNOWN:
+        return True
+    return color_family(tc) == color_family(mc)
+
+
 def distance(x: float, y: float) -> float:
     return math.hypot(float(x), float(y))
+
+
+def radial_correct(x: float, y: float, correction_m: float) -> Tuple[float, float]:
+    """Move a measured point outward along its range vector by correction_m."""
+    r = distance(x, y)
+    if r <= 1e-9 or correction_m <= 0.0:
+        return float(x), float(y)
+    scale = (r + float(correction_m)) / r
+    return float(x) * scale, float(y) * scale
 
 
 def _average(values: Sequence[float]) -> float:
@@ -100,13 +136,25 @@ class MapTracker:
     """Assign local IDs to anonymous map cones and maintain 10 s jitter windows."""
 
     def __init__(self, window_sec: float = 10.0, match_radius: float = 0.35,
-                 stale_sec: float = 2.0) -> None:
+                 stale_sec: float = 2.0,
+                 distance_growth: float = ID_RADIUS_GROWTH_FACTOR) -> None:
         self.window_sec = window_sec
         self.match_radius = match_radius
         self.stale_sec = stale_sec
+        self.distance_growth = float(distance_growth)
         self._next_id = 1
         self._tracks: Dict[int, dict] = {}
         self.current: List[dict] = []
+
+    def _radius_for(self, cone: dict, track: Optional[dict] = None) -> float:
+        """Match radius grows with range so far cones are not split in two.
+
+        radius = max(base_radius, max(cone_range, track_range) * growth)
+        The default growth is 0.08 (8% of range), as validated below.
+        """
+        cone_range = distance(cone["x"], cone["y"])
+        track_range = distance(track["x"], track["y"]) if track else 0.0
+        return max(self.match_radius, max(cone_range, track_range) * self.distance_growth)
 
     def reset(self) -> None:
         self._next_id = 1
@@ -130,8 +178,11 @@ class MapTracker:
             for cid, track in self._tracks.items():
                 if now - track["last_seen"] > self.stale_sec:
                     continue
+                if not colors_compatible(track.get("color", UNKNOWN),
+                                         cone.get("color", UNKNOWN)):
+                    continue
                 d = math.hypot(cone["x"] - track["x"], cone["y"] - track["y"])
-                if d <= self.match_radius:
+                if d <= self._radius_for(cone, track):
                     candidates.append((d, id(cone), cone, cid, track))
         candidates.sort(key=lambda item: (item[0], item[3]))
 
@@ -217,24 +268,32 @@ def save_truth_set(path: str, name: str, cones: Sequence[TruthCone]) -> None:
                   fh, ensure_ascii=False, indent=2)
 
 
-def match_cones(truth: Sequence[TruthCone], measured: Sequence[dict],
-                threshold: float = 0.5) -> Tuple[List[dict], List[dict], List[dict]]:
-    """Nearest-neighbour matching, greedy by distance.
+def match_cones_with_diagnostics(
+    truth: Sequence[TruthCone], measured: Sequence[dict],
+    threshold: float = 0.5, enforce_color: bool = True
+) -> Tuple[List[dict], List[dict], List[dict], List[dict]]:
+    """Nearest-neighbour matching, greedy by distance, with colour gating.
 
-    Returns (pairs, unmatched_truth, unmatched_measured).  Threshold is 0.5 m
-    per the bench_viz specification.
+    Returns (pairs, unmatched_truth, unmatched_measured, color_mismatches).
+    A blue measurement can never be paired with a yellow truth; UNKNOWN is
+    allowed to pair with any known colour.  A spatially close but wrong-colour
+    candidate is reported in ``color_mismatches`` and left as both a missed
+    truth and a false measurement.
     """
-    candidates = []
+    compatible, rejected = [], []
     for ti, t in enumerate(truth):
         for mi, m in enumerate(measured):
             d = math.hypot(float(m["x"]) - t.x, float(m["y"]) - t.y)
-            if d <= threshold:
-                candidates.append((d, ti, mi))
-    candidates.sort(key=lambda item: (item[0], item[1], item[2]))
+            if d > threshold:
+                continue
+            ok = (not enforce_color) or colors_compatible(t.color, m.get("color", UNKNOWN))
+            row = (d, ti, mi)
+            (compatible if ok else rejected).append(row)
+    compatible.sort(key=lambda item: (item[0], item[1], item[2]))
 
     used_t, used_m = set(), set()
     pairs = []
-    for d, ti, mi in candidates:
+    for d, ti, mi in compatible:
         if ti in used_t or mi in used_m:
             continue
         t, m = truth[ti], measured[mi]
@@ -251,12 +310,49 @@ def match_cones(truth: Sequence[TruthCone], measured: Sequence[dict],
             "range_measured": rm,
             "range_error": rm - rt,
             "distance": d,
+            "color_ok": colors_compatible(t.color, m.get("color", UNKNOWN)),
         })
         used_t.add(ti)
         used_m.add(mi)
 
-    unmatched_truth = [t.as_dict() for i, t in enumerate(truth) if i not in used_t]
-    unmatched_measured = [dict(m) for i, m in enumerate(measured) if i not in used_m]
+    unmatched_truth_indices = {i for i in range(len(truth)) if i not in used_t}
+    unmatched_measured_indices = {i for i in range(len(measured)) if i not in used_m}
+    unmatched_truth = [t.as_dict() for i, t in enumerate(truth)
+                       if i in unmatched_truth_indices]
+    unmatched_measured = [dict(m) for i, m in enumerate(measured)
+                          if i in unmatched_measured_indices]
+
+    color_mismatches = []
+    seen = set()
+    for d, ti, mi in sorted(rejected, key=lambda item: (item[0], item[1], item[2])):
+        if ti not in unmatched_truth_indices and mi not in unmatched_measured_indices:
+            continue
+        key = (ti, mi)
+        if key in seen:
+            continue
+        seen.add(key)
+        t, m = truth[ti], measured[mi]
+        color_mismatches.append({
+            "truth_id": t.tid,
+            "truth_color": int(t.color),
+            "measured_id": m.get("id"),
+            "measured_color": int(m.get("color", UNKNOWN)),
+            "distance": d,
+            "x": float(m["x"]), "y": float(m["y"]),
+        })
+    return pairs, unmatched_truth, unmatched_measured, color_mismatches
+
+
+def match_cones(truth: Sequence[TruthCone], measured: Sequence[dict],
+                threshold: float = 0.5,
+                enforce_color: bool = True) -> Tuple[List[dict], List[dict], List[dict]]:
+    """Backward-compatible three-way matcher.
+
+    The fourth colour-diagnostics return value is available from
+    :func:`match_cones_with_diagnostics` for report generation.
+    """
+    pairs, unmatched_truth, unmatched_measured, _ = match_cones_with_diagnostics(
+        truth, measured, threshold=threshold, enforce_color=enforce_color)
     return pairs, unmatched_truth, unmatched_measured
 
 
@@ -266,38 +362,164 @@ def group_statistics(pairs: Sequence[dict]) -> List[dict]:
         rows = [p for p in pairs if low <= p["range_truth"] < high]
         pe = [p["position_error"] for p in rows]
         re = [abs(p["range_error"]) for p in rows]
+        pec = [p["position_error_corrected"] for p in rows
+               if "position_error_corrected" in p]
+        rec = [abs(p["range_error_corrected"]) for p in rows
+               if "range_error_corrected" in p]
         groups.append({
             "label": label, "count": len(rows),
             "mean_position_error": _average(pe),
             "max_position_error": max(pe) if pe else 0.0,
             "mean_abs_range_error": _average(re),
             "max_abs_range_error": max(re) if re else 0.0,
+            "mean_position_error_corrected": _average(pec),
+            "max_position_error_corrected": max(pec) if pec else 0.0,
+            "mean_abs_range_error_corrected": _average(rec),
+            "max_abs_range_error_corrected": max(rec) if rec else 0.0,
         })
     return groups
 
 
+def lateral_at_forward(points: Sequence[Sequence[float]], forward_m: float) -> Optional[float]:
+    """Interpolate the centreline lateral y at vehicle-forward x=forward_m.
+
+    The path order is preserved; when a looping path crosses the same x more
+    than once, the first crossing in path order is used.  If no segment
+    brackets the requested x, a small +-0.25 m x-window is averaged; otherwise
+    the frame is counted as unavailable at that probe distance.
+    """
+    pts = [(float(p[0]), float(p[1])) for p in points]
+    if not pts:
+        return None
+    crossings: List[float] = []
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if abs(x1 - x0) <= 1e-9:
+            if abs(x0 - forward_m) <= 1e-6:
+                crossings.append(y0)
+            continue
+        t = (forward_m - x0) / (x1 - x0)
+        if -1e-6 <= t <= 1.0 + 1e-6:
+            crossings.append(y0 + t * (y1 - y0))
+    if crossings:
+        return crossings[0]
+    near = [y for x, y in pts if abs(x - forward_m) <= 0.25]
+    return _average(near) if near else None
+
+
+def path_metrics(samples: Sequence[dict],
+                 forward_distances: Sequence[float] = (3.0, 5.0)) -> dict:
+    """Summarise centreline existence, point counts and lateral jitter."""
+    samples = list(samples)
+    valid = [s for s in samples if s.get("valid") and s.get("points")]
+    point_counts = [len(s.get("points", [])) for s in valid]
+    laterals: Dict[str, List[float]] = {}
+    for d in forward_distances:
+        key = f"{d:g}m"
+        values = []
+        for s in valid:
+            y = lateral_at_forward(s["points"], float(d))
+            if y is not None:
+                values.append(float(y))
+        laterals[key] = values
+    all_values = [v for values in laterals.values() for v in values]
+    return {
+        "frames": len(samples),
+        "valid_frames": len(valid),
+        "existence_rate": (len(valid) / len(samples)) if samples else 0.0,
+        "point_count_mean": _average(point_counts),
+        "point_count_min": min(point_counts) if point_counts else 0,
+        "point_count_max": max(point_counts) if point_counts else 0,
+        "lateral": {
+            key: {
+                "count": len(values),
+                "mean": _average(values),
+                "std": statistics.stdev(values) if len(values) >= 2 else 0.0,
+            }
+            for key, values in laterals.items()
+        },
+        "mean_lateral": _average(all_values),
+    }
+
+
 def build_report(name: str, pairs: Sequence[dict], unmatched_truth: Sequence[dict],
                  unmatched_measured: Sequence[dict], sigma: Dict[int, float],
-                 sample_seconds: float = 10.0) -> dict:
+                 sample_seconds: float = 10.0, *,
+                 surface_correction_m: float = DEFAULT_SURFACE_CORRECTION_M,
+                 path_samples: Sequence[dict] = (),
+                 raw_pairs: Sequence[dict] = (),
+                 color_mismatches: Sequence[dict] = ()) -> dict:
+    """Build the JSON-serialisable report consumed by the GUI and exports."""
     rows = []
+    raw_by_tid = {p["truth"]["id"]: p for p in raw_pairs}
+    correction = float(surface_correction_m)
     for p in pairs:
         row = dict(p)
         mid = p["measured"].get("id")
         row["sigma"] = sigma.get(mid, 0.0) if mid is not None else 0.0
+        t, m = row["truth"], row["measured"]
+        cx, cy = radial_correct(m["x"], m["y"], correction)
+        row["corrected_x"] = cx
+        row["corrected_y"] = cy
+        row["position_error_corrected"] = math.hypot(cx - t["x"], cy - t["y"])
+        row["range_error_corrected"] = distance(cx, cy) - distance(t["x"], t["y"])
+
+        rp = raw_by_tid.get(t.get("id"))
+        if rp is None:
+            row["raw_position_error"] = None
+            row["raw_range_error"] = None
+            row["raw_position_error_corrected"] = None
+            row["raw_range_error_corrected"] = None
+        else:
+            row["raw_position_error"] = rp["position_error"]
+            row["raw_range_error"] = rp["range_error"]
+            rm = rp["measured"]
+            rx, ry = radial_correct(rm["x"], rm["y"], correction)
+            row["raw_position_error_corrected"] = math.hypot(
+                rx - t["x"], ry - t["y"])
+            row["raw_range_error_corrected"] = distance(rx, ry) - distance(t["x"], t["y"])
         rows.append(row)
+
+    def _mean(key: str) -> float:
+        values = [p[key] for p in rows if p.get(key) is not None]
+        return _average(values)
+
+    summary = {
+        "mean_raw_position_error": _mean("raw_position_error"),
+        "mean_map_position_error": _mean("position_error"),
+        "mean_corrected_position_error": _mean("position_error_corrected"),
+        "mean_map_range_error": _average([p["range_error"] for p in rows]),
+        "mean_corrected_range_error": _average([p["range_error_corrected"] for p in rows]),
+    }
     return {
         "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "truth_set": name,
         "sample_seconds": sample_seconds,
         "threshold_m": 0.5,
+        "surface_correction_m": correction,
         "pairs": rows,
         "false_negatives": list(unmatched_truth),
         "false_positives": list(unmatched_measured),
+        "color_mismatches": list(color_mismatches),
+        "color_error_count": len(color_mismatches),
+        "path": path_metrics(path_samples),
+        "raw_pair_count": len(raw_pairs),
+        "summary": summary,
         "groups": group_statistics(rows),
     }
 
 
+def _fmt(value, sign: bool = False) -> str:
+    if value is None:
+        return "-"
+    return f"{float(value):+.3f}" if sign else f"{float(value):.3f}"
+
+
 def report_to_markdown(report: dict) -> str:
+    path = report.get("path") or {}
+    laterals = path.get("lateral") or {}
+    m3 = laterals.get("3m") or {}
+    m5 = laterals.get("5m") or {}
+    summary = report.get("summary") or {}
     lines = [
         f"# 支架台架锥桶坐标真值报告：{report.get('truth_set') or '未命名'}",
         "",
@@ -305,29 +527,60 @@ def report_to_markdown(report: dict) -> str:
         f"- 采集时长：{report['sample_seconds']:.1f} s",
         f"- 匹配门限：{report['threshold_m']:.2f} m",
         f"- 漏检：{len(report['false_negatives'])}；误检：{len(report['false_positives'])}",
+        f"- 表面—中心修正：{report.get('surface_correction_m', DEFAULT_SURFACE_CORRECTION_M):.3f} m"
+        "（默认 0.10 m，需按现场锥桶实测；判读用修正后误差）",
+        f"- 颜色错误候选关联：{report.get('color_error_count', 0)}",
+        f"- 平均误差：原始检测 {_fmt(summary.get('mean_raw_position_error'))} m / "
+        f"建图 {_fmt(summary.get('mean_map_position_error'))} m / "
+        f"修正后 {_fmt(summary.get('mean_corrected_position_error'))} m",
+        "",
+        "## 中线轨迹量化",
+        "",
+        f"- 中线存在率：{path.get('valid_frames', 0)}/{path.get('frames', 0)} = "
+        f"{100.0 * path.get('existence_rate', 0.0):.1f}%"
+        f"（有效帧平均 {_fmt(path.get('point_count_mean'))} 点）",
+        f"- 3 m / 5 m 横向抖动 σ：{_fmt(m3.get('std'))} m (n={m3.get('count', 0)}) / "
+        f"{_fmt(m5.get('std'))} m (n={m5.get('count', 0)})",
+        f"- 中线平均横向位置：3 m {_fmt(m3.get('mean'), True)} m / "
+        f"5 m {_fmt(m5.get('mean'), True)} m（合并均值 "
+        f"{_fmt(path.get('mean_lateral'), True)} m）",
         "",
         "## 逐点误差 (m)",
         "",
-        "| 真值ID | 建图ID | x真 | y真 | x测 | y测 | Δx | Δy | 位置误差 | 距离误差(测-真) | σ |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| 真值ID | 建图ID | 颜色 | x真 | y真 | x测 | y测 | 原始检测误差 | "
+        "建图位置误差 | 修正后位置误差 | 距离误差(原始) | 距离误差(修正) | σ |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for p in report["pairs"]:
         t, m = p["truth"], p["measured"]
         lines.append(
-            "| {tid} | {mid} | {tx:.3f} | {ty:.3f} | {mx:.3f} | {my:.3f} | "
-            "{dx:+.3f} | {dy:+.3f} | {pe:.3f} | {re:+.3f} | {sg:.3f} |".format(
+            "| {tid} | {mid} | {color} | {tx:.3f} | {ty:.3f} | {mx:.3f} | {my:.3f} | "
+            "{raw} | {pe:.3f} | {pec:.3f} | {re:+.3f} | {rec:+.3f} | {sg:.3f} |".format(
                 tid=t.get("id", ""), mid=m.get("id", ""),
+                color=color_name(t.get("color", UNKNOWN)),
                 tx=t["x"], ty=t["y"], mx=m["x"], my=m["y"],
-                dx=p["dx"], dy=p["dy"], pe=p["position_error"],
-                re=p["range_error"], sg=p.get("sigma", 0.0)))
+                raw=_fmt(p.get("raw_position_error")),
+                pe=p["position_error"], pec=p.get("position_error_corrected", p["position_error"]),
+                re=p["range_error"], rec=p.get("range_error_corrected", p["range_error"]),
+                sg=p.get("sigma", 0.0)))
     lines += ["", "## 按距离分组统计 (m)", "",
-              "| 距离组 | 点数 | 平均位置误差 | 最大位置误差 | 平均绝对距离误差 | 最大绝对距离误差 |",
+              "| 距离组 | 点数 | 平均位置误差 | 修正后平均位置误差 | 平均绝对距离误差 | "
+              "修正后平均绝对距离误差 |",
               "|---|---:|---:|---:|---:|---:|"]
     for g in report["groups"]:
         lines.append(
             f"| {g['label']} | {g['count']} | {g['mean_position_error']:.3f} | "
-            f"{g['max_position_error']:.3f} | {g['mean_abs_range_error']:.3f} | "
-            f"{g['max_abs_range_error']:.3f} |")
+            f"{g.get('mean_position_error_corrected', g['mean_position_error']):.3f} | "
+            f"{g['mean_abs_range_error']:.3f} | "
+            f"{g.get('mean_abs_range_error_corrected', g['mean_abs_range_error']):.3f} |")
+    if report.get("color_mismatches"):
+        lines += ["", "## 颜色错误候选关联", ""]
+        for item in report["color_mismatches"]:
+            lines.append(
+                f"- {item.get('truth_id')}({color_name(item.get('truth_color', UNKNOWN))}) "
+                f"↔ 测量 {item.get('measured_id')}({color_name(item.get('measured_color', UNKNOWN))}) "
+                f"@ ({item.get('x', 0.0):.3f}, {item.get('y', 0.0):.3f}) m, "
+                f"距离 {item.get('distance', 0.0):.3f} m")
     if report["false_negatives"]:
         lines += ["", "## 漏检真值点",
                   *[f"- {t.get('id')}: ({t['x']:.3f}, {t['y']:.3f})" for t in report["false_negatives"]]]
@@ -340,21 +593,34 @@ def report_to_markdown(report: dict) -> str:
 
 
 def report_to_text(report: dict) -> str:
+    path = report.get("path") or {}
+    laterals = path.get("lateral") or {}
+    m3 = laterals.get("3m") or {}
+    m5 = laterals.get("5m") or {}
     lines = [
         f"真值集：{report.get('truth_set') or '未命名'}    采集 {report['sample_seconds']:.1f} s",
-        f"漏检 {len(report['false_negatives'])} / 误检 {len(report['false_positives'])}",
+        f"漏检 {len(report['false_negatives'])} / 误检 {len(report['false_positives'])} "
+        f"/ 颜色错误 {report.get('color_error_count', 0)}",
+        f"表面—中心修正：{report.get('surface_correction_m', DEFAULT_SURFACE_CORRECTION_M):.3f} m",
+        f"中线存在率：{path.get('valid_frames', 0)}/{path.get('frames', 0)} "
+        f"({100.0 * path.get('existence_rate', 0.0):.1f}%)",
+        f"3m/5m 横向 σ：{_fmt(m3.get('std'))} / {_fmt(m5.get('std'))} m；"
+        f"平均横向位置：{_fmt(path.get('mean_lateral'), True)} m",
         "",
-        "逐点误差 (m)：ID | Δx | Δy | 位置误差 | 距离误差 | σ",
+        "逐点误差 (m)：ID | 原始误差 | 建图误差 | 修正后误差 | 距离误差(原始/修正) | σ",
     ]
     for p in report["pairs"]:
         lines.append(
             f"  {p['truth'].get('id', '?')} -> {p['measured'].get('id', '?')}: "
-            f"{p['dx']:+.3f} / {p['dy']:+.3f} / {p['position_error']:.3f} / "
-            f"{p['range_error']:+.3f} / {p.get('sigma', 0.0):.3f}")
+            f"{_fmt(p.get('raw_position_error'))} / {p['position_error']:.3f} / "
+            f"{p.get('position_error_corrected', p['position_error']):.3f} / "
+            f"{p['range_error']:+.3f}/{p.get('range_error_corrected', p['range_error']):+.3f} / "
+            f"{p.get('sigma', 0.0):.3f}")
     lines.append("")
     lines.append("距离分组：")
     for g in report["groups"]:
         lines.append(
             f"  {g['label']}: n={g['count']} 平均位置误差={g['mean_position_error']:.3f} m "
-            f"最大={g['max_position_error']:.3f} m 平均|距离误差|={g['mean_abs_range_error']:.3f} m")
+            f"修正后={g.get('mean_position_error_corrected', g['mean_position_error']):.3f} m "
+            f"平均|距离误差|={g['mean_abs_range_error']:.3f} m")
     return "\n".join(lines)

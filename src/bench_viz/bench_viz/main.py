@@ -52,6 +52,7 @@ def main() -> None:
         "fov_deg": param("fov_deg", 110.0),
         "cam_z": param("cam_z", 0.85),
         "cam_pitch": param("cam_pitch", -0.174533),
+        "surface_correction_m": param("surface_correction_m", 0.10),
     }
 
     window = MainWindow(bridge, params)

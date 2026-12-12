@@ -149,12 +149,21 @@ def main():
             k: None if v is None else (v["width"], v["height"], v["encoding"])
             for k, v in window.image_frames.items()})
         if window.report:
-            print("SMOKE report pairs:", len(window.report["pairs"]),
-                  "false neg:", len(window.report["false_negatives"]),
-                  "false pos:", len(window.report["false_positives"]),
-                  "groups:", [g["count"] for g in window.report["groups"]],
-                  "max err:", round(max([p["position_error"] for p in window.report["pairs"]]
+            report = window.report
+            print("SMOKE report pairs:", len(report["pairs"]),
+                  "false neg:", len(report["false_negatives"]),
+                  "false pos:", len(report["false_positives"]),
+                  "groups:", [g["count"] for g in report["groups"]],
+                  "max err:", round(max([p["position_error"] for p in report["pairs"]]
                                         or [0.0]), 6))
+            print("SMOKE colour errors:", report.get("color_error_count", 0),
+                  "raw pairs:", report.get("raw_pair_count", 0),
+                  "surface correction:", report.get("surface_correction_m"))
+            print("SMOKE summary:", {k: round(v, 6)
+                                     for k, v in report.get("summary", {}).items()})
+            print("SMOKE path:", {k: report.get("path", {}).get(k)
+                                  for k in ("frames", "valid_frames", "existence_rate",
+                                            "point_count_mean")})
         else:
             print("SMOKE report missing")
         stop.set()

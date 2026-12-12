@@ -44,6 +44,7 @@ def generate_launch_description():
     cam_z = LaunchConfiguration("cam_z")
     cam_pitch = LaunchConfiguration("cam_pitch")
     fov_deg = LaunchConfiguration("fov_deg")
+    surface_correction_m = LaunchConfiguration("surface_correction_m")
     annotated_topic = LaunchConfiguration("annotated_topic")
     raw_image_topic = LaunchConfiguration("raw_image_topic")
 
@@ -61,6 +62,9 @@ def generate_launch_description():
         DeclareLaunchArgument("cam_z", default_value="0.85"),
         DeclareLaunchArgument("cam_pitch", default_value="-0.174533"),
         DeclareLaunchArgument("fov_deg", default_value="110.0"),
+        DeclareLaunchArgument(
+            "surface_correction_m", default_value="0.10",
+            description="Front-surface to cone-centre correction; measure on site."),
         DeclareLaunchArgument("annotated_topic", default_value="/yolo/annotated_image"),
         DeclareLaunchArgument(
             "raw_image_topic", default_value="/zed2i/zed_node/rgb/color/rect/image"),
@@ -100,6 +104,7 @@ def generate_launch_description():
                 "fov_deg": fov_deg,
                 "cam_z": cam_z,
                 "cam_pitch": cam_pitch,
+                "surface_correction_m": surface_correction_m,
                 "annotated_topic": annotated_topic,
                 "raw_image_topic": raw_image_topic,
             }.items(),

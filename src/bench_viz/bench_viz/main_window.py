@@ -22,9 +22,9 @@ from PySide6.QtWidgets import (
 
 from .bev_widget import BevWidget
 from .core import (
-    UNKNOWN, MapTracker, TopicStats, TruthCone, build_report, color_name,
-    load_truth_set, match_cones, report_to_markdown, report_to_text,
-    save_truth_set,
+    DEFAULT_SURFACE_CORRECTION_M, UNKNOWN, MapTracker, TopicStats, TruthCone,
+    build_report, color_name, load_truth_set, match_cones_with_diagnostics,
+    report_to_markdown, report_to_text, save_truth_set,
 )
 
 TOPIC_LABELS = {
@@ -64,8 +64,12 @@ class MainWindow(QMainWindow):
         self.capture_active = False
         self.capture_start = 0.0
         self.capture_end = 0.0
-        self.capture_samples: List[tuple] = []
+        self.capture_samples: List[dict] = []
+        self.capture_raw_samples: List[dict] = []
+        self.capture_path_samples: List[dict] = []
         self.capture_seconds = 10.0
+        self.surface_correction_m = float(
+            self.params.get("surface_correction_m", DEFAULT_SURFACE_CORRECTION_M))
 
         self.record_file = None
         self.record_path = ""
@@ -322,10 +326,24 @@ class MainWindow(QMainWindow):
         self.capture_progress.setRange(0, 100)
         self.capture_progress.setValue(0)
         vbox.addWidget(self.capture_progress)
-        self.capture_hint = QLabel("录入真值后点工具栏“采集 10 s”；生成误差、分组统计和误差矢量。")
+        self.capture_hint = QLabel(
+            "录入真值后点工具栏“采集 10 s”；生成误差、分组统计、中线轨迹量化与误差矢量。")
         self.capture_hint.setWordWrap(True)
         self.capture_hint.setStyleSheet(MUTED_STYLE)
         vbox.addWidget(self.capture_hint)
+
+        correction_row = QHBoxLayout()
+        self.surface_spin = QDoubleSpinBox()
+        self.surface_spin.setRange(0.0, 1.0)
+        self.surface_spin.setDecimals(3)
+        self.surface_spin.setSuffix(" m")
+        self.surface_spin.setValue(self.surface_correction_m)
+        self.surface_spin.setToolTip(
+            "深度测到锥桶前表面，真值量中心；默认半桶宽 0.10 m，需按现场锥桶实测。")
+        correction_row.addWidget(QLabel("表面—中心修正:"))
+        correction_row.addWidget(self.surface_spin)
+        correction_row.addStretch(1)
+        vbox.addLayout(correction_row)
         layout.addWidget(box)
 
         box = QGroupBox("报告预览")
@@ -445,6 +463,11 @@ class MainWindow(QMainWindow):
         if topic == "detection":
             self.raw_cones = sample["cones"]
             self.frame_label.setText(sample.get("frame") or "-")
+            if self.capture_active:
+                self.capture_raw_samples.append({
+                    "t": now,
+                    "cones": [dict(c) for c in self.raw_cones],
+                })
         elif topic == "map":
             self.mapped = self.tracker.update(sample["cones"], now)
             if self.capture_active:
@@ -454,6 +477,14 @@ class MainWindow(QMainWindow):
                 })
         elif topic == "path":
             self.path = sample
+            if self.capture_active:
+                self.capture_path_samples.append({
+                    "t": now,
+                    "valid": bool(sample.get("valid")),
+                    "new_path": bool(sample.get("new_path")),
+                    "points": [tuple(p) for p in sample.get("points", [])],
+                    "length": float(sample.get("length", 0.0)),
+                })
 
     def _update_status_labels(self, now: float) -> None:
         for topic, label in (("detection", self.detection_label),
@@ -479,13 +510,15 @@ class MainWindow(QMainWindow):
             self.path_status_label.setText("无数据 %.1fs（路径状态未知）" %
                                            (now - self.stats["path"].last_receive))
             self.path_status_label.setStyleSheet("color:#ff7b7b;")
-        elif not self.path.get("valid") or not self.path.get("points"):
+        elif not self.path.get("points"):
             self.path_status_label.setText("无路径（new_path=%s, 点数=%d）" %
                                            (self.path.get("new_path"), len(self.path.get("points", []))))
             self.path_status_label.setStyleSheet("color:#ff8f8f;")
         else:
-            self.path_status_label.setText("有效 | %d 点 | %.2f m" %
-                                           (len(self.path["points"]), self.path.get("length", 0.0)))
+            self.path_status_label.setText(
+                "有效 | %d 点 | %.2f m | new_path=%s" %
+                (len(self.path["points"]), self.path.get("length", 0.0),
+                 self.path.get("new_path")))
             self.path_status_label.setStyleSheet("color:#7ee787;")
 
     def _update_capture_progress(self, now: float) -> None:
@@ -640,9 +673,13 @@ class MainWindow(QMainWindow):
         self.capture_start = time.monotonic()
         self.capture_end = self.capture_start + 10.0
         self.capture_samples = []
+        self.capture_raw_samples = []
+        self.capture_path_samples = []
+        self.surface_correction_m = float(self.surface_spin.value())
         self.report = None
         self.error_vectors = []
-        self.report_text.setPlainText("采集中…")
+        self.report_text.setPlainText(
+            "采集中…（同时记录原始检测、建图、中线每帧）")
         self.capture_progress.setValue(0)
         self.capture_btn.setText("采集中 (10 s)")
         self.capture_btn.setEnabled(False)
@@ -653,6 +690,7 @@ class MainWindow(QMainWindow):
         self.capture_btn.setText("开始采集 (10 s)")
         self.capture_btn.setEnabled(True)
 
+        # Average the established map cones by local ID.
         averaged: Dict[int, dict] = {}
         last_sigma: Dict[int, float] = {}
         for sample in self.capture_samples:
@@ -671,17 +709,36 @@ class MainWindow(QMainWindow):
             meta["sigma"] = last_sigma.get(cid, 0.0)
             measured.append(meta)
 
-        pairs, fn, fp = match_cones(self.truth, measured)
-        self.report = build_report(self.truth_name_edit.text(), pairs, fn, fp, last_sigma,
-                                   sample_seconds=10.0)
+        # Average raw detections independently so detector bias and map
+        # smoothing can be separated in the report.
+        raw_tracker = MapTracker(window_sec=10.0, match_radius=0.35)
+        for sample in self.capture_raw_samples:
+            raw_tracker.update(sample["cones"], sample["t"])
+        raw_measured = [dict(c) for c in raw_tracker.current]
+
+        pairs, fn, fp, color_errors = match_cones_with_diagnostics(
+            self.truth, measured)
+        raw_pairs, _, _, _ = match_cones_with_diagnostics(
+            self.truth, raw_measured)
+        self.report = build_report(
+            self.truth_name_edit.text(), pairs, fn, fp, last_sigma,
+            sample_seconds=10.0,
+            surface_correction_m=self.surface_correction_m,
+            path_samples=self.capture_path_samples,
+            raw_pairs=raw_pairs,
+            color_mismatches=color_errors,
+        )
         self.error_vectors = [
             {"truth_x": p["truth"]["x"], "truth_y": p["truth"]["y"],
              "meas_x": p["measured"]["x"], "meas_y": p["measured"]["y"]}
             for p in pairs
         ]
         self.report_text.setPlainText(report_to_markdown(self.report))
+        path = self.report["path"]
         self._set_status(
-            "报告已生成：匹配 %d，漏检 %d，误检 %d" % (len(pairs), len(fn), len(fp)))
+            "报告已生成：匹配 %d，漏检 %d，误检 %d，颜色错误 %d；中线 %d/%d 帧有效" %
+            (len(pairs), len(fn), len(fp), len(color_errors),
+             path["valid_frames"], path["frames"]))
 
     # --------------------------------------------------------------- clear
     def _clear_map(self) -> None:
@@ -715,6 +772,8 @@ class MainWindow(QMainWindow):
             self.path = None
             self.capture_active = False
             self.capture_samples = []
+            self.capture_raw_samples = []
+            self.capture_path_samples = []
             self.capture_btn.setText("开始采集 (10 s)")
             self.capture_btn.setEnabled(True)
             self.report = None
@@ -800,6 +859,9 @@ class MainWindow(QMainWindow):
             self.raw_cones = []
             self.mapped = []
             self.path = None
+            self.capture_samples = []
+            self.capture_raw_samples = []
+            self.capture_path_samples = []
             self.report = None
             self.error_vectors = []
             self._set_status(f"开始回放：{path}")

@@ -79,6 +79,7 @@ class RosBridge:
         self.node.declare_parameter("fov_deg", 110.0)
         self.node.declare_parameter("cam_z", 0.85)
         self.node.declare_parameter("cam_pitch", -0.174533)
+        self.node.declare_parameter("surface_correction_m", 0.10)
 
         detection_topic = self.node.get_parameter("detection_topic").value
         map_topic = self.node.get_parameter("map_topic").value
@@ -183,9 +184,12 @@ class RosBridge:
             "new_close_midpoints": bool(msg.new_close_midpoints),
             "points": points,
             "length": length,
-            # PathLimits has no explicit validity flag: treat a fresh,
-            # non-empty centreline as valid and display both facts in the GUI.
-            "valid": bool(msg.new_path and points),
+            # PathLimits has no explicit validity flag.  new_path only says the
+            # Way changed, and urinay_path_bridge republishes at 10 Hz even when
+            # it is False; using it as a validity gate hides a perfectly good
+            # steady-state centreline.  Treat any non-empty fresh path as valid
+            # and expose new_path separately in the GUI/report.
+            "valid": bool(points),
         })
 
     def start(self) -> None:
