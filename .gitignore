@@ -1,0 +1,18 @@
+# colcon generated directories
+build/
+install/
+log/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Local scratch / temporary files
+.build_tmp/
+*.tmp
+*.log
+
+# Editor / OS files
+.DS_Store
+.vscode/
+.idea/
