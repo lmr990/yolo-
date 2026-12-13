@@ -90,6 +90,27 @@ def radial_correct(x: float, y: float, correction_m: float) -> Tuple[float, floa
     return float(x) * scale, float(y) * scale
 
 
+# Bench-measured ZED Mini depth bias (2026-12-13, both NEURAL_LIGHT and
+# NEURAL modes): raw depth reads high with dz ~ k*z^2 (k ~ 0.055 from the
+# 2/3/4 m tape probes).  The inverse model z_true = (sqrt(1+4k*z)-1)/(2k)
+# reproduced the probe points to <7 cm.
+DEFAULT_DEPTH_COMP_K = 0.055
+
+
+def depth_compensate(x: float, y: float, k: float) -> Tuple[float, float]:
+    """Scale a measured (x, y) point back by the inverse dz=k*z^2 model.
+
+    k <= 0 leaves the point unchanged, so the feature is off by default and
+    the raw behaviour is always available for comparison.
+    """
+    r = distance(x, y)
+    if r <= 1e-9 or k <= 0.0:
+        return float(x), float(y)
+    r_true = (math.sqrt(1.0 + 4.0 * float(k) * r) - 1.0) / (2.0 * float(k))
+    scale = r_true / r
+    return float(x) * scale, float(y) * scale
+
+
 def _average(values: Sequence[float]) -> float:
     return sum(values) / len(values) if values else 0.0
 
@@ -491,7 +512,8 @@ def build_report(name: str, pairs: Sequence[dict], unmatched_truth: Sequence[dic
                  path_samples: Sequence[dict] = (),
                  raw_pairs: Sequence[dict] = (),
                  color_mismatches: Sequence[dict] = (),
-                 settings: Optional[dict] = None) -> dict:
+                 settings: Optional[dict] = None,
+                 depth_comp_k: float = 0.0) -> dict:
     """Build the JSON-serialisable report consumed by the GUI and exports.
 
     ``settings`` carries the capture-time configuration (depth mode, sampling
@@ -517,6 +539,20 @@ def build_report(name: str, pairs: Sequence[dict], unmatched_truth: Sequence[dic
         row["y_ratio"] = _axis_ratio(m["y"], t["y"])
         row["corrected_x_ratio"] = _axis_ratio(cx, t["x"])
         row["corrected_y_ratio"] = _axis_ratio(cy, t["y"])
+        # Depth z^2 compensation (bench-measured device bias); k=0 -> off.
+        if depth_comp_k > 0.0:
+            dx, dy = depth_compensate(m["x"], m["y"], depth_comp_k)
+            row["compk_x"] = dx
+            row["compk_y"] = dy
+            row["position_error_depth_comp"] = math.hypot(dx - t["x"], dy - t["y"])
+            row["compk_x_ratio"] = _axis_ratio(dx, t["x"])
+            row["compk_y_ratio"] = _axis_ratio(dy, t["y"])
+        else:
+            row["compk_x"] = None
+            row["compk_y"] = None
+            row["position_error_depth_comp"] = None
+            row["compk_x_ratio"] = None
+            row["compk_y_ratio"] = None
 
         rp = raw_by_tid.get(t.get("id"))
         if rp is None:
@@ -572,6 +608,9 @@ def build_report(name: str, pairs: Sequence[dict], unmatched_truth: Sequence[dic
         "mean_raw_y_ratio": _axis_ratio_mean("raw_y_ratio"),
         "mean_corrected_x_ratio": _axis_ratio_mean("corrected_x_ratio"),
         "mean_corrected_y_ratio": _axis_ratio_mean("corrected_y_ratio"),
+        "mean_depth_comp_position_error": _mean("position_error_depth_comp"),
+        "mean_depth_comp_x_ratio": _axis_ratio_mean("compk_x_ratio"),
+        "mean_depth_comp_y_ratio": _axis_ratio_mean("compk_y_ratio"),
     }
     return {
         "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -579,6 +618,7 @@ def build_report(name: str, pairs: Sequence[dict], unmatched_truth: Sequence[dic
         "sample_seconds": sample_seconds,
         "threshold_m": 0.5,
         "surface_correction_m": correction,
+        "depth_comp_k": float(depth_comp_k),
         "settings": default_settings,
         "pairs": rows,
         "false_negatives": list(unmatched_truth),
@@ -647,6 +687,11 @@ def report_to_markdown(report: dict) -> str:
         f"建图 {_fmt(summary.get('mean_y_ratio'))} / "
         f"修正后 {_fmt(summary.get('mean_corrected_y_ratio'))}",
         "（前向由深度决定、横向由 fx 决定；两者放大倍数不同则病因不同）",
+        f"- 深度 z² 补偿（k={report.get('depth_comp_k', 0.0):.3f}）："
+        + ("关闭" if not report.get("depth_comp_k") else
+           f"补偿后平均误差 {_fmt(summary.get('mean_depth_comp_position_error'))} m，"
+           f"x 比 {_fmt(summary.get('mean_depth_comp_x_ratio'))} / "
+           f"y 比 {_fmt(summary.get('mean_depth_comp_y_ratio'))}"),
         "",
         "## 中线轨迹量化",
         "",

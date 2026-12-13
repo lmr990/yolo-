@@ -196,6 +196,33 @@ class CoreTests(unittest.TestCase):
         self.assertIn("采集设置", txt)
         self.assertIn("分轴比", txt)
 
+    def test_depth_compensation_reduces_forward_ratio(self):
+        # Truth at 2 m forward; device reads dz ~ k*z^2 -> measured 2.23.
+        truth = [TruthCone("T1", 2.0, 0.0, 0)]
+        measured = [{"id": 1, "x": 2.23, "y": 0.0, "color": 0}]
+        pairs, fn, fp = match_cones(truth, measured)
+
+        off = build_report("raw", pairs, fn, fp, {}, surface_correction_m=0.0,
+                           depth_comp_k=0.0)
+        self.assertIsNone(off["pairs"][0]["position_error_depth_comp"])
+        self.assertAlmostEqual(off["pairs"][0]["x_ratio"], 1.115, places=9)
+
+        on = build_report("comp", pairs, fn, fp, {}, surface_correction_m=0.0,
+                          depth_comp_k=0.055)
+        row = on["pairs"][0]
+        # Inverse model: (sqrt(1+4k*z)-1)/(2k), k=0.055, z=2.23 -> 2.0095.
+        self.assertAlmostEqual(row["compk_x"], 2.0095, places=3)
+        self.assertAlmostEqual(row["position_error_depth_comp"], 0.009, places=3)
+        self.assertAlmostEqual(row["compk_x_ratio"], 1.005, places=3)
+        self.assertLess(row["position_error_depth_comp"],
+                        row["position_error"])
+        self.assertAlmostEqual(on["depth_comp_k"], 0.055, places=9)
+        md = report_to_markdown(on)
+        self.assertIn("深度 z² 补偿", md)
+        self.assertIn("k=0.055", md)
+        off_md = report_to_markdown(off)
+        self.assertIn("关闭", off_md)
+
 
 if __name__ == "__main__":
     unittest.main()

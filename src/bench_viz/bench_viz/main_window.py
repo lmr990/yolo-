@@ -342,6 +342,17 @@ class MainWindow(QMainWindow):
             "深度测到锥桶前表面，真值量中心；默认半桶宽 0.10 m，需按现场锥桶实测。")
         correction_row.addWidget(QLabel("表面—中心修正:"))
         correction_row.addWidget(self.surface_spin)
+        # Depth z^2 compensation (bench-measured ZED Mini bias, dz~k*z^2).
+        self.depth_comp_spin = QDoubleSpinBox()
+        self.depth_comp_spin.setRange(0.0, 0.200)
+        self.depth_comp_spin.setDecimals(3)
+        self.depth_comp_spin.setSingleStep(0.005)
+        self.depth_comp_spin.setValue(0.0)
+        self.depth_comp_spin.setToolTip(
+            "深度 z² 补偿 k（dz≈k·z²）。0=关闭。台架 2/3/4 m 卷尺标定值约 0.055，"
+            "补回 ZED 深度系统性偏大；报告里同时保留未补偿误差供对照。")
+        correction_row.addWidget(QLabel("深度z²补偿 k:"))
+        correction_row.addWidget(self.depth_comp_spin)
         correction_row.addStretch(1)
         vbox.addLayout(correction_row)
 
@@ -759,6 +770,7 @@ class MainWindow(QMainWindow):
             raw_pairs=raw_pairs,
             color_mismatches=color_errors,
             settings=capture_settings,
+            depth_comp_k=float(self.depth_comp_spin.value()),
         )
         self.error_vectors = [
             {"truth_x": p["truth"]["x"], "truth_y": p["truth"]["y"],
