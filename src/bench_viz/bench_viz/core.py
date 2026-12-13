@@ -47,6 +47,11 @@ DISTANCE_GROUPS = ((0.0, 2.0, "0-2 m"), (2.0, 4.0, "2-4 m"),
 DEFAULT_SURFACE_CORRECTION_M = 0.10
 ID_RADIUS_GROWTH_FACTOR = 0.08
 
+# Number of recent arrivals used to estimate TopicStats.fps.  A fixed event
+# count (instead of a fixed time window) keeps low-rate topics measurable and
+# avoids the old "1 event / 0.2 s floor = 5 Hz" false reading.
+FPS_SAMPLE_EVENTS = 8
+
 
 def color_name(color: int) -> str:
     return COLOR_NAMES.get(int(color), f"未知({color})")
@@ -91,15 +96,27 @@ def _average(values: Sequence[float]) -> float:
 
 @dataclass
 class TopicStats:
-    """Frame rate / age statistics updated on the Qt timer, not in callbacks."""
+    """Frame rate / age statistics updated on the Qt timer, not in callbacks.
+
+    FPS is measured as (events-1) / (last-first) over the most recent
+    ``max_events`` arrivals.  A single event yields 0.0 (no measurable rate),
+    and a long gap since the last event decays the value instead of reporting
+    the historical rate as if the topic were still healthy.
+    """
 
     name: str
     window_sec: float = 3.0
+    max_events: int = FPS_SAMPLE_EVENTS
     events: Deque[float] = field(default_factory=deque)
     last_receive: Optional[float] = None
     last_frame: Optional[float] = None
     frame: str = "-"
     total: int = 0
+
+    def __post_init__(self) -> None:
+        # Rebuild with a hard cap so the window holds at most max_events.
+        if self.max_events > 0:
+            self.events = deque(self.events, maxlen=self.max_events)
 
     def push(self, now: float, frame: Optional[str] = None) -> None:
         self.events.append(now)
@@ -111,15 +128,30 @@ class TopicStats:
 
     def prune(self, now: float) -> None:
         cutoff = now - self.window_sec
-        while self.events and self.events[0] < cutoff:
+        # Keep at least two events: at 0.2 Hz a 3 s window holds only one,
+        # which would make a real low-rate topic look like zero or false-high.
+        while len(self.events) > 2 and self.events[0] < cutoff:
             self.events.popleft()
+
+    def fps_at(self, now: float) -> float:
+        """Rate over the sampled events, decaying once arrivals go stale."""
+        n = len(self.events)
+        if n < 2:
+            return 0.0
+        span = float(self.events[-1] - self.events[0])
+        if span <= 1e-9:
+            return 0.0
+        rate = (n - 1) / span
+        # If nothing arrived for a while, count the idle gap as part of the
+        # span so a stalled topic reads low rather than its last healthy rate.
+        age = max(0.0, now - self.events[-1])
+        if age > 1e-9:
+            rate = min(rate, n / (span + age))
+        return rate
 
     @property
     def fps(self) -> float:
-        if not self.events:
-            return 0.0
-        span = min(self.window_sec, max(0.2, self.events[-1] - self.events[0]))
-        return len(self.events) / span
+        return self.fps_at(time.monotonic())
 
     def age(self, now: Optional[float] = None) -> Optional[float]:
         if self.last_receive is None:
@@ -441,14 +473,32 @@ def path_metrics(samples: Sequence[dict],
     }
 
 
+def _axis_ratio(measured: float, truth: float) -> Optional[float]:
+    """Measured/truth ratio for one axis; None when truth is ~0 or invalid."""
+    t = float(truth)
+    if abs(t) < 1e-9:
+        return None
+    return float(measured) / t
+
+
+NOT_RECORDED = "未记录"
+
+
 def build_report(name: str, pairs: Sequence[dict], unmatched_truth: Sequence[dict],
                  unmatched_measured: Sequence[dict], sigma: Dict[int, float],
                  sample_seconds: float = 10.0, *,
                  surface_correction_m: float = DEFAULT_SURFACE_CORRECTION_M,
                  path_samples: Sequence[dict] = (),
                  raw_pairs: Sequence[dict] = (),
-                 color_mismatches: Sequence[dict] = ()) -> dict:
-    """Build the JSON-serialisable report consumed by the GUI and exports."""
+                 color_mismatches: Sequence[dict] = (),
+                 settings: Optional[dict] = None) -> dict:
+    """Build the JSON-serialisable report consumed by the GUI and exports.
+
+    ``settings`` carries the capture-time configuration (depth mode, sampling
+    method, imgsz, cam_z, cam_pitch, surface correction).  Missing keys are
+    written as ``未记录`` rather than guessed, so a report never claims a
+    configuration it did not actually observe.
+    """
     rows = []
     raw_by_tid = {p["truth"]["id"]: p for p in raw_pairs}
     correction = float(surface_correction_m)
@@ -462,6 +512,11 @@ def build_report(name: str, pairs: Sequence[dict], unmatched_truth: Sequence[dic
         row["corrected_y"] = cy
         row["position_error_corrected"] = math.hypot(cx - t["x"], cy - t["y"])
         row["range_error_corrected"] = distance(cx, cy) - distance(t["x"], t["y"])
+        # Forward x and lateral y scale differently; keep their ratios apart.
+        row["x_ratio"] = _axis_ratio(m["x"], t["x"])
+        row["y_ratio"] = _axis_ratio(m["y"], t["y"])
+        row["corrected_x_ratio"] = _axis_ratio(cx, t["x"])
+        row["corrected_y_ratio"] = _axis_ratio(cy, t["y"])
 
         rp = raw_by_tid.get(t.get("id"))
         if rp is None:
@@ -473,11 +528,33 @@ def build_report(name: str, pairs: Sequence[dict], unmatched_truth: Sequence[dic
             row["raw_position_error"] = rp["position_error"]
             row["raw_range_error"] = rp["range_error"]
             rm = rp["measured"]
+            row["raw_x_ratio"] = _axis_ratio(rm["x"], t["x"])
+            row["raw_y_ratio"] = _axis_ratio(rm["y"], t["y"])
             rx, ry = radial_correct(rm["x"], rm["y"], correction)
             row["raw_position_error_corrected"] = math.hypot(
                 rx - t["x"], ry - t["y"])
             row["raw_range_error_corrected"] = distance(rx, ry) - distance(t["x"], t["y"])
+            row["raw_corrected_x_ratio"] = _axis_ratio(rx, t["x"])
+            row["raw_corrected_y_ratio"] = _axis_ratio(ry, t["y"])
         rows.append(row)
+
+    def _axis_ratio_mean(key: str) -> Optional[float]:
+        values = [p[key] for p in rows if p.get(key) is not None]
+        return _average(values) if values else None
+
+    default_settings = {
+        "depth_mode": NOT_RECORDED,
+        "sampling_method": NOT_RECORDED,
+        "imgsz": NOT_RECORDED,
+        "cam_z": NOT_RECORDED,
+        "cam_pitch": NOT_RECORDED,
+        "surface_correction_m": correction,
+        "cone_real_height": NOT_RECORDED,
+        "depth_size_fallback": NOT_RECORDED,
+    }
+    if settings:
+        for key, value in settings.items():
+            default_settings[key] = value if value is not None else NOT_RECORDED
 
     def _mean(key: str) -> float:
         values = [p[key] for p in rows if p.get(key) is not None]
@@ -489,6 +566,12 @@ def build_report(name: str, pairs: Sequence[dict], unmatched_truth: Sequence[dic
         "mean_corrected_position_error": _mean("position_error_corrected"),
         "mean_map_range_error": _average([p["range_error"] for p in rows]),
         "mean_corrected_range_error": _average([p["range_error_corrected"] for p in rows]),
+        "mean_x_ratio": _axis_ratio_mean("x_ratio"),
+        "mean_y_ratio": _axis_ratio_mean("y_ratio"),
+        "mean_raw_x_ratio": _axis_ratio_mean("raw_x_ratio"),
+        "mean_raw_y_ratio": _axis_ratio_mean("raw_y_ratio"),
+        "mean_corrected_x_ratio": _axis_ratio_mean("corrected_x_ratio"),
+        "mean_corrected_y_ratio": _axis_ratio_mean("corrected_y_ratio"),
     }
     return {
         "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -496,6 +579,7 @@ def build_report(name: str, pairs: Sequence[dict], unmatched_truth: Sequence[dic
         "sample_seconds": sample_seconds,
         "threshold_m": 0.5,
         "surface_correction_m": correction,
+        "settings": default_settings,
         "pairs": rows,
         "false_negatives": list(unmatched_truth),
         "false_positives": list(unmatched_measured),
@@ -520,6 +604,17 @@ def report_to_markdown(report: dict) -> str:
     m3 = laterals.get("3m") or {}
     m5 = laterals.get("5m") or {}
     summary = report.get("summary") or {}
+    settings = report.get("settings") or {}
+    setting_labels = [
+        ("depth_mode", "深度档位"),
+        ("sampling_method", "取数方法"),
+        ("imgsz", "YOLO imgsz"),
+        ("cam_z", "相机高度 cam_z"),
+        ("cam_pitch", "相机俯角 cam_pitch"),
+        ("surface_correction_m", "表面—中心修正"),
+        ("cone_real_height", "锥高参数"),
+        ("depth_size_fallback", "框高反推兜底"),
+    ]
     lines = [
         f"# 支架台架锥桶坐标真值报告：{report.get('truth_set') or '未命名'}",
         "",
@@ -534,6 +629,25 @@ def report_to_markdown(report: dict) -> str:
         f"建图 {_fmt(summary.get('mean_map_position_error'))} m / "
         f"修正后 {_fmt(summary.get('mean_corrected_position_error'))} m",
         "",
+        "## 采集设置打标",
+        "",
+        "（仅记录启动时实传或手填的值，未提供的写「未记录」，不推测）",
+        "",
+        "| 项目 | 值 |",
+        "|---|---|",
+        *[f"| {label} | {settings.get(key, NOT_RECORDED)} |"
+          for key, label in setting_labels],
+        "",
+        "## 分轴测/真比（诊断比例放大）",
+        "",
+        f"- 前向 x 平均比：原始 {_fmt(summary.get('mean_raw_x_ratio'))} / "
+        f"建图 {_fmt(summary.get('mean_x_ratio'))} / "
+        f"修正后 {_fmt(summary.get('mean_corrected_x_ratio'))}",
+        f"- 横向 y 平均比：原始 {_fmt(summary.get('mean_raw_y_ratio'))} / "
+        f"建图 {_fmt(summary.get('mean_y_ratio'))} / "
+        f"修正后 {_fmt(summary.get('mean_corrected_y_ratio'))}",
+        "（前向由深度决定、横向由 fx 决定；两者放大倍数不同则病因不同）",
+        "",
         "## 中线轨迹量化",
         "",
         f"- 中线存在率：{path.get('valid_frames', 0)}/{path.get('frames', 0)} = "
@@ -547,18 +661,19 @@ def report_to_markdown(report: dict) -> str:
         "",
         "## 逐点误差 (m)",
         "",
-        "| 真值ID | 建图ID | 颜色 | x真 | y真 | x测 | y测 | 原始检测误差 | "
+        "| 真值ID | 建图ID | 颜色 | x真 | y真 | x测 | y测 | x测/真 | y测/真 | 原始检测误差 | "
         "建图位置误差 | 修正后位置误差 | 距离误差(原始) | 距离误差(修正) | σ |",
-        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for p in report["pairs"]:
         t, m = p["truth"], p["measured"]
         lines.append(
             "| {tid} | {mid} | {color} | {tx:.3f} | {ty:.3f} | {mx:.3f} | {my:.3f} | "
-            "{raw} | {pe:.3f} | {pec:.3f} | {re:+.3f} | {rec:+.3f} | {sg:.3f} |".format(
+            "{xr} | {yr} | {raw} | {pe:.3f} | {pec:.3f} | {re:+.3f} | {rec:+.3f} | {sg:.3f} |".format(
                 tid=t.get("id", ""), mid=m.get("id", ""),
                 color=color_name(t.get("color", UNKNOWN)),
                 tx=t["x"], ty=t["y"], mx=m["x"], my=m["y"],
+                xr=_fmt(p.get("x_ratio")), yr=_fmt(p.get("y_ratio")),
                 raw=_fmt(p.get("raw_position_error")),
                 pe=p["position_error"], pec=p.get("position_error_corrected", p["position_error"]),
                 re=p["range_error"], rec=p.get("range_error_corrected", p["range_error"]),
@@ -597,17 +712,26 @@ def report_to_text(report: dict) -> str:
     laterals = path.get("lateral") or {}
     m3 = laterals.get("3m") or {}
     m5 = laterals.get("5m") or {}
+    summary = report.get("summary") or {}
+    settings = report.get("settings") or {}
     lines = [
         f"真值集：{report.get('truth_set') or '未命名'}    采集 {report['sample_seconds']:.1f} s",
         f"漏检 {len(report['false_negatives'])} / 误检 {len(report['false_positives'])} "
         f"/ 颜色错误 {report.get('color_error_count', 0)}",
         f"表面—中心修正：{report.get('surface_correction_m', DEFAULT_SURFACE_CORRECTION_M):.3f} m",
+        f"采集设置：深度档位={settings.get('depth_mode', NOT_RECORDED)}；"
+        f"取数={settings.get('sampling_method', NOT_RECORDED)}；"
+        f"imgsz={settings.get('imgsz', NOT_RECORDED)}；"
+        f"cam_z={settings.get('cam_z', NOT_RECORDED)}；"
+        f"cam_pitch={settings.get('cam_pitch', NOT_RECORDED)}",
+        f"分轴比：前向 x 建图 {_fmt(summary.get('mean_x_ratio'))} / "
+        f"横向 y 建图 {_fmt(summary.get('mean_y_ratio'))}",
         f"中线存在率：{path.get('valid_frames', 0)}/{path.get('frames', 0)} "
         f"({100.0 * path.get('existence_rate', 0.0):.1f}%)",
         f"3m/5m 横向 σ：{_fmt(m3.get('std'))} / {_fmt(m5.get('std'))} m；"
         f"平均横向位置：{_fmt(path.get('mean_lateral'), True)} m",
         "",
-        "逐点误差 (m)：ID | 原始误差 | 建图误差 | 修正后误差 | 距离误差(原始/修正) | σ",
+        "逐点误差 (m)：ID | 原始误差 | 建图误差 | 修正后误差 | 距离误差(原始/修正) | x比 | y比 | σ",
     ]
     for p in report["pairs"]:
         lines.append(
@@ -615,6 +739,7 @@ def report_to_text(report: dict) -> str:
             f"{_fmt(p.get('raw_position_error'))} / {p['position_error']:.3f} / "
             f"{p.get('position_error_corrected', p['position_error']):.3f} / "
             f"{p['range_error']:+.3f}/{p.get('range_error_corrected', p['range_error']):+.3f} / "
+            f"x{_fmt(p.get('x_ratio'))} y{_fmt(p.get('y_ratio'))} / "
             f"{p.get('sigma', 0.0):.3f}")
     lines.append("")
     lines.append("距离分组：")

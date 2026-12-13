@@ -4,9 +4,10 @@ import tempfile
 import unittest
 
 from bench_viz.core import (
-    MapTracker, TruthCone, build_report, group_statistics, lateral_at_forward,
-    load_truth_set, match_cones, match_cones_with_diagnostics, path_metrics,
-    report_to_markdown, save_truth_set,
+    MapTracker, TopicStats, TruthCone, build_report, group_statistics,
+    lateral_at_forward, load_truth_set, match_cones,
+    match_cones_with_diagnostics, path_metrics, report_to_markdown,
+    report_to_text, save_truth_set,
 )
 
 
@@ -133,6 +134,67 @@ class CoreTests(unittest.TestCase):
             result = tracker.update([{"x": x, "y": 0.0, "color": 0}], now=k * 0.2)
         self.assertEqual([c["id"] for c in result], [1])
         self.assertGreater(result[0]["sigma"], 0.1)
+
+    def _feed_stats(self, interval: float, count: int) -> TopicStats:
+        stats = TopicStats("test")
+        for k in range(count):
+            stats.push(float(k) * interval)
+        return stats
+
+    def test_fps_0_2hz_is_not_false_high(self):
+        # 0.2 Hz = one frame every 5 s.  The old floor made this read 5 Hz.
+        stats = self._feed_stats(5.0, 4)
+        self.assertAlmostEqual(stats.fps_at(15.0), 0.2, places=6)
+
+    def test_fps_1hz(self):
+        stats = self._feed_stats(1.0, 8)
+        self.assertAlmostEqual(stats.fps_at(7.0), 1.0, places=6)
+
+    def test_fps_10hz(self):
+        stats = self._feed_stats(0.1, 8)
+        self.assertAlmostEqual(stats.fps_at(0.7), 10.0, places=6)
+
+    def test_fps_single_event_is_zero(self):
+        stats = TopicStats("test")
+        stats.push(0.0)
+        self.assertEqual(stats.fps_at(0.0), 0.0)
+        self.assertEqual(stats.fps_at(3.0), 0.0)
+
+    def test_fps_decays_when_stream_stalls(self):
+        stats = self._feed_stats(0.1, 8)  # healthy 10 Hz history
+        self.assertAlmostEqual(stats.fps_at(0.7), 10.0, places=6)
+        # No new messages for another 5 s: must drop, not stay at 10 Hz.
+        self.assertLess(stats.fps_at(5.7), 2.0)
+
+    def test_fps_max_events_cap(self):
+        stats = self._feed_stats(0.1, 50)
+        self.assertEqual(len(stats.events), 8)
+
+    def test_report_settings_stamp_and_axis_ratios(self):
+        truth = [TruthCone("T1", 2.0, 0.5, 0)]
+        measured = [{"id": 1, "x": 2.4, "y": 0.6, "color": 0}]
+        pairs, fn, fp = match_cones(truth, measured)
+        report = build_report(
+            "stamp", pairs, fn, fp, {}, surface_correction_m=0.0,
+            settings={"depth_mode": "NEURAL_LIGHT", "imgsz": 416},
+        )
+        s = report["settings"]
+        self.assertEqual(s["depth_mode"], "NEURAL_LIGHT")
+        self.assertEqual(s["imgsz"], 416)
+        self.assertEqual(s["sampling_method"], "未记录")
+        self.assertEqual(s["cam_z"], "未记录")
+        row = report["pairs"][0]
+        self.assertAlmostEqual(row["x_ratio"], 1.2, places=9)
+        self.assertAlmostEqual(row["y_ratio"], 1.2, places=9)
+        md = report_to_markdown(report)
+        self.assertIn("采集设置打标", md)
+        self.assertIn("NEURAL_LIGHT", md)
+        self.assertIn("未记录", md)
+        self.assertIn("分轴测/真比", md)
+        self.assertIn("x测/真", md)
+        txt = report_to_text(report)
+        self.assertIn("采集设置", txt)
+        self.assertIn("分轴比", txt)
 
 
 if __name__ == "__main__":

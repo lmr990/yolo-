@@ -344,6 +344,30 @@ class MainWindow(QMainWindow):
         correction_row.addWidget(self.surface_spin)
         correction_row.addStretch(1)
         vbox.addLayout(correction_row)
+
+        # Capture-time settings stamping.  User-entered / launch-passed values
+        # only; empty fields stay 未记录 and are never guessed.
+        settings_box = QGroupBox("采集设置打标（留空 = 未记录，不推测）")
+        settings_form = QFormLayout(settings_box)
+        self.setting_edits = {}
+        for key, label in (
+            ("depth_mode", "深度档位"),
+            ("sampling_method", "取数方法"),
+            ("imgsz", "YOLO imgsz"),
+            ("cone_real_height", "锥高参数 (m)"),
+            ("depth_size_fallback", "框高反推兜底"),
+        ):
+            edit = QLineEdit()
+            edit.setPlaceholderText("未记录")
+            self.setting_edits[key] = edit
+            settings_form.addRow(label + ":", edit)
+        self.cam_z = float(self.params.get("cam_z", 0.85))
+        self.cam_pitch = float(self.params.get("cam_pitch", -0.174533))
+        settings_form.addRow("相机高度 cam_z:", QLabel(f"{self.cam_z:.3f} m"))
+        settings_form.addRow(
+            "相机俯角 cam_pitch:",
+            QLabel(f"{self.cam_pitch:.3f} rad ({math.degrees(self.cam_pitch):.1f}°)"))
+        vbox.addWidget(settings_box)
         layout.addWidget(box)
 
         box = QGroupBox("报告预览")
@@ -720,6 +744,13 @@ class MainWindow(QMainWindow):
             self.truth, measured)
         raw_pairs, _, _, _ = match_cones_with_diagnostics(
             self.truth, raw_measured)
+        capture_settings = {
+            key: (edit.text().strip() or None)
+            for key, edit in self.setting_edits.items()
+        }
+        capture_settings["cam_z"] = f"{self.cam_z:.3f} m"
+        capture_settings["cam_pitch"] = (
+            f"{self.cam_pitch:.3f} rad ({math.degrees(self.cam_pitch):.1f}°)")
         self.report = build_report(
             self.truth_name_edit.text(), pairs, fn, fp, last_sigma,
             sample_seconds=10.0,
@@ -727,6 +758,7 @@ class MainWindow(QMainWindow):
             path_samples=self.capture_path_samples,
             raw_pairs=raw_pairs,
             color_mismatches=color_errors,
+            settings=capture_settings,
         )
         self.error_vectors = [
             {"truth_x": p["truth"]["x"], "truth_y": p["truth"]["y"],

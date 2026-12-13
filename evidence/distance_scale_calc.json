@@ -1,0 +1,28 @@
+{
+  "note": "Bench 6-cone tape-vs-measured axis ratios; computed 2026-12-13",
+  "axis_definition": "x=forward (depth-determined), y=lateral (fx-determined, blue+ red-)",
+  "rows": [
+    {"id": "blue1", "x_truth": 1.485, "x_meas": 1.760, "x_ratio": 1.185, "y_truth": 0.580, "y_meas": 0.680, "y_ratio_abs": 1.172},
+    {"id": "blue2", "x_truth": 2.620, "x_meas": 3.119, "x_ratio": 1.190, "y_truth": 0.525, "y_meas": 0.694, "y_ratio_abs": 1.322},
+    {"id": "blue3", "x_truth": 3.635, "x_meas": 4.333, "x_ratio": 1.192, "y_truth": 0.465, "y_meas": 0.654, "y_ratio_abs": 1.406},
+    {"id": "red1", "x_truth": 1.615, "x_meas": 1.946, "x_ratio": 1.205, "y_truth": -0.740, "y_meas": -0.688, "y_ratio_abs": 0.930},
+    {"id": "red2", "x_truth": 2.610, "x_meas": 3.089, "x_ratio": 1.184, "y_truth": -0.665, "y_meas": -0.699, "y_ratio_abs": 1.051},
+    {"id": "red3", "x_truth": 3.675, "x_meas": 4.701, "x_ratio": 1.279, "y_truth": -0.700, "y_meas": -0.815, "y_ratio_abs": 1.164}
+  ],
+  "statistics": {
+    "x_ratio_mean_all6": 1.2059,
+    "x_ratio_std_all6": 0.0367,
+    "x_ratio_mean_excl_red3": 1.1912,
+    "x_ratio_std_excl_red3": 0.0084,
+    "y_ratio_mean_all6": 1.1743,
+    "y_ratio_std_all6": 0.1736
+  },
+  "implication": "Forward x is a near-constant ~1.19 proportion independent of distance (systematic scale on z); lateral y has the same central bias but far larger scatter (fx/sampling pixel effects). Red3 has an extra ~8% forward inflation (likely sampling a farther surface/background).",
+  "size_fallback_hypothesis": {
+    "formula": "z = fy * cone_real_height / bbox_h  (node_yolo_detector.py:474)",
+    "approx": "if bbox_h ~ fy*H_real/x_true then z/x_true = H_param/H_real",
+    "cone_height_param": 0.305,
+    "cone_height_required_for_1_191": 0.2561,
+    "status": "mechanism valid but trigger (depth_size_fallback runtime value) unverified; must measure"
+  }
+}
