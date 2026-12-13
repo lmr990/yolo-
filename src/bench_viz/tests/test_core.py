@@ -210,10 +210,10 @@ class CoreTests(unittest.TestCase):
         on = build_report("comp", pairs, fn, fp, {}, surface_correction_m=0.0,
                           depth_comp_k=0.055)
         row = on["pairs"][0]
-        # Inverse model: (sqrt(1+4k*z)-1)/(2k), k=0.055, z=2.23 -> 2.0095.
-        self.assertAlmostEqual(row["compk_x"], 2.0095, places=3)
-        self.assertAlmostEqual(row["position_error_depth_comp"], 0.009, places=3)
-        self.assertAlmostEqual(row["compk_x_ratio"], 1.005, places=3)
+        # Inverse model: (sqrt(1+4k*z)-1)/(2k), k=0.055, z=2.23 -> 2.00819.
+        self.assertAlmostEqual(row["compk_x"], 2.0082, places=3)
+        self.assertAlmostEqual(row["position_error_depth_comp"], 0.008, places=3)
+        self.assertAlmostEqual(row["compk_x_ratio"], 1.004, places=3)
         self.assertLess(row["position_error_depth_comp"],
                         row["position_error"])
         self.assertAlmostEqual(on["depth_comp_k"], 0.055, places=9)
