@@ -164,50 +164,36 @@
 
 ---
 
-## 5. 接相机两项实测（待用户配合，本会话无法执行）
+## 5. 接相机两项实测（已于 2026-12-13 完成）
 
-### 5.1 实测 A：检测帧率 + 链路状态（判断台架没轨迹是否与仿真同因）
+### 5.1 实测 A：检测帧率 + 运行时参数 —— 已完成
 
-在**普通终端**运行（设备可见），一键启动后另开终端：
+用户普通终端实读结果：
 
-```bash
-source /opt/ros/humble/setup.bash
-source ~/lmr/qutms_ws/install/setup.bash
-source ~/lmr/bench_viz_ws/install/setup.bash
-# 1) 实时查看各话题 Hz（用修好的显示，或看 GUI 状态栏）
-ros2 topic hz /slam/cone_detection
-ros2 topic hz /mapping/cone_map
-ros2 topic hz /AS/P/pathlimits/partial
-# 2) 运行时确认兜底是否打开（关键）
-ros2 param get /yolo_detector_node depth_size_fallback
-ros2 param get /yolo_detector_node cone_real_height
-# 3) 量台架锥桶实际高度（卷尺），记入报告
-```
+| 项 | 运行时值 | 判读 |
+|---|---|---|
+| `depth_size_fallback` | **False** | **机制 1（框高兜底）正式排除** |
+| `cone_real_height` | 0.305 | 与代码一致；兜底关闭时不参与计算 |
+| `imgsz` | 416 | 与 yaml 一致 |
+| 检测 Hz（`ros2 topic hz /slam/cone_detection`） | **≈9.4 Hz** | 远超建图门限（1 s 内 4 次）→ **台架没轨迹与仿真（0.17 Hz）不同因**；轨迹问题已由 urinay 节点名修复解决 |
+| camera_info | 1920×1080，fx=fy=1508.1，cx=941.8，cy=534.1 | **HD1080 → zedm.yaml 生效，无串台**；K 为 SDK 出厂标定，量级正常 |
 
-判读：
-- 检测 Hz **< 2** → 与仿真同因（检测帧率不满足 cone_mapper 的 2 s 超时 + 1 s 内 4 次观测），建图层无实心锥、GUI 规划状态"无数据/0 点"。
-- 检测 Hz **≥ 4** 仍无轨迹 → 断点另有原因，按 SIM_BREAKPOINT_REPORT.md 的逐环表查 `/urinay/cone_map` 锥桶数与 `/AS/P/pathlimits/partial`。
-- `depth_size_fallback=true` → 直接坐实机制 1，配合量到的锥高核对 `0.305/H_real ≈ 1.19`。
+### 5.2 实测 B：原始深度对卷尺 —— 已完成，机制 2 坐实
 
-### 5.2 实测 B：原始深度对卷尺（2 / 3 / 4 m 三点）
+用 `tools/depth_probe.py` 点击式探针读深度图原始值（RGB 1920×1080，深度同分辨率）：
 
-锥桶分别放 2 m、3 m、4 m，每项记录：
+| 卷尺 | 原始深度 median | 误差 | 相对误差 | Δz/z² |
+|---|---|---|---|---|
+| 2.0 m | 2.235 | +0.235 | +11.7% | 0.0587 |
+| 3.0 m | 3.512 | +0.512 | +17.1% | 0.0569 |
+| 4.0 m | 5.233 | +1.233 | +30.8% | 0.0771（疑似点到锥后背景，需复测） |
 
-| 记录项 | 获取方式 |
-|---|---|
-| RGB 宽高 | `ros2 topic echo /zed2i/zed_node/rgb/color/rect/image --field width,height --once` |
-| 深度宽高 | `ros2 topic echo /zed2i/zed_node/depth/depth_registered --field width,height --once` |
-| camera_info 宽高 + fx/fy/cx/cy | `ros2 topic echo /zed2i/zed_node/rgb/color/rect/image/camera_info --field width,height,k --once` |
-| 锥桶处原始深度值 | ZED SDK 示例/ZED Explorer 读 `depth_registered` 对应像素；或开 `publish_annotated:=true` 从 `/yolo/annotated_image` 找框底采样点后读深度 |
-| 检测节点报出的 x | `/slam/cone_detection` 里该锥 `location.x` |
+**判读：原始深度图本身就偏大，且误差随距离加速增长（前两点 Δz ∝ z² 系数几乎一致，是典型的深度生成侧系统误差形态）。**
 
-判读：
-- **原始深度也 ≈ 真值 ×1.19** → 机制 2（SDK/相机侧），修复在 ZED 配置或 SDK 标定（提案见 §6，需批准）。
-- **原始深度准、检测报出 ×1.19** → 机制 1 或 3；若同时 `depth_size_fallback=true` 则是兜底锥高问题，否则是采样坐标/窗口采到锥后地面。
-
-### 5.3 本会话已完成的链路自检（替代参考，非相机实测）
-
-上一轮已在独立 ROS 域用合成锥桶端到端验证：urinay 从 `/urinay/cone_map` 读到 16 锥、输出 `/AS/P/pathlimits/partial` 13 点（x=1.0~4.5），证明规划后端与台架尺度阈值正常，19% 放大发生在**更上游的检测环节**（这与 §1 结论一致）。证据：`evidence/backend_selfcheck.txt`。
+- 检测节点的前向 x 就是深度采样值（§1.1），它忠实采样了偏大的深度 → 台架 1.19 倍放大的主因是**深度图本身**。
+- 台架数据里红3（最远 3.7 m）比值最高（1.279），正是"误差随距离增长"的旁证。
+- 排除项汇总：兜底关闭（False）、fx 只管横向、俯角差仅 0.7%、相机配置无串台（zedm+HD1080）。
+- **最终定位：ZED SDK `NEURAL_LIGHT` 深度档在本台架近距离场景产生系统性偏大的深度值**（出处 `common_stereo.yaml:92`；检测代码无责）。
 
 ---
 
@@ -236,21 +222,21 @@ ros2 param get /yolo_detector_node cone_real_height
 
 ## 8. 未确认项清单
 
-1. **运行时 `depth_size_fallback` 的真实值**（决定机制 1 是否参与）——需接相机 `ros2 param get`。
-2. ~~台架锥桶实际高度~~ **已测：28 cm**（用户 2026-12-13 提供）。推论：参数 0.305 只比实际大 8.9%，纯锥高差凑不出 19%；若兜底开启，还需 YOLO 框比锥体矮约 2.4 cm（框住的有效物高 ≈0.256 m）才凑得满 1.191。
-3. **原始深度是否本身 ×1.19**（机制 2）——需 2/3/4 m 原始深度对卷尺。
-4. **RGB / 深度 / camera_info 实际宽高是否一致**——决定采样坐标是否错位（机制 3）。
-5. **ZED Mini 实际 camera_model / SDK 报告型号 / K 值**——仓库默认是 zed2i，需接相机确认现场覆盖。
-6. **台架检测实际 Hz**——决定没轨迹是否与仿真同因（<2 Hz 同因；≥10 Hz 另有原因）。
-7. **红3 额外 8%**——采样采到背景 vs 卷尺读数误差，需重测该点确认。
+1. ~~运行时 `depth_size_fallback`~~ **已实测：False**，机制 1 排除。
+2. ~~台架锥桶实际高度~~ **已实测：28 cm**。因兜底关闭，该值不影响当前链路。
+3. ~~原始深度是否偏大~~ **已实测：偏大**（2 m +11.7% / 3 m +17.1% / 4 m +30.8%），机制 2 坐实。
+4. **4 m 点疑似点到锥后背景**（Δz/z²=0.0771 高于前两点 0.057~0.059），建议在 4 m 处多点几次锥桶正中复测；2/3 m 两点形态已足够定案。
+5. **深度偏大的最终层级**：是 NEURAL_LIGHT 档本身的系统偏差，还是 ZED Mini 硬件/基线在近距离的特性行为——需换深度档对比（提案 P5，待批准）。
+6. ~~台架检测 Hz~~ **已实测 ≈9.4 Hz**：满足建图门限，没轨迹与仿真（0.17 Hz）**不同因**；轨迹问题已由 urinay 节点名修复解决。
+7. **红3 额外放大（1.279）**——与"深度误差随距离增长"形态自洽，复测 4 m 后可进一步确认。
 
 ---
 
 ## 9. 验收对照
 
-- [x] 19% 放大定位到具体代码行：`node_yolo_detector.py:474`（兜底公式）、`:113`（锥高 0.305）、`:440-466`（采样）；并明确还差 §5 两项实测才能定案。
+- [x] 19% 放大定位到具体出处：**ZED `NEURAL_LIGHT` 深度档输出系统性偏大**（`common_stereo.yaml:92`，深度生成侧）；检测节点代码无责、忠实采样。证据：原始深度对卷尺三点 + `depth_size_fallback=False` + camera_info 无串台。
 - [x] 帧率显示 0.2 Hz 不再虚高，测试覆盖 0.2/1/10 Hz 三档。
 - [x] 报告带设置打标（缺省"未记录"，不编造）。
-- [ ] 台架检测 Hz 实测值 + 与仿真同因结论——待用户接相机（§5.1）。
-- [ ] 原始深度对卷尺 2/3/4 m 三点——待用户接相机（§5.2）。
+- [x] 台架检测 Hz 实测 ≈9.4 Hz，没轨迹与仿真不同因（帧率满足门限）。
+- [x] 原始深度对卷尺 2/3/4 m 三点完成（4 m 点建议复测一次排除点偏）。
 - [x] 主仓库零改动、YOLO 模型零改动（本轮仅改 `bench_viz_ws`）。

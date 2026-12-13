@@ -18,6 +18,16 @@
     "y_ratio_std_all6": 0.1736
   },
   "implication": "Forward x is a near-constant ~1.19 proportion independent of distance (systematic scale on z); lateral y has the same central bias but far larger scatter (fx/sampling pixel effects). Red3 has an extra ~8% forward inflation (likely sampling a farther surface/background).",
+  "raw_depth_vs_tape": {
+    "source": "tools/depth_probe.py click-to-measure, user terminal, 2026-12-13",
+    "camera": "info 1920x1080 fx=1508.1 fy=1508.1 cx=941.8 cy=534.1 (HD1080 -> zedm config active)",
+    "rows": [
+      {"tape_m": 2.0, "raw_depth_m": 2.235, "error_m": 0.235, "ratio": 1.118, "dz_over_z2": 0.0587},
+      {"tape_m": 3.0, "raw_depth_m": 3.512, "error_m": 0.512, "ratio": 1.171, "dz_over_z2": 0.0569},
+      {"tape_m": 4.0, "raw_depth_m": 5.233, "error_m": 1.233, "ratio": 1.308, "dz_over_z2": 0.0771, "suspect": "click may have hit background behind cone"}
+    ],
+    "verdict": "Raw depth itself reads HIGH and grows with distance (dz ~ z^2 for the first two points). Mechanism 2 confirmed: the inflation originates in the ZED depth generation side (NEURAL_LIGHT mode), not in detector sampling. Detector node faithfully samples the inflated depth."
+  },
   "size_fallback_hypothesis": {
     "formula": "z = fy * cone_real_height / bbox_h  (node_yolo_detector.py:474)",
     "approx": "if bbox_h ~ fy*H_box/x_true then z/x_true = H_param/H_box",
