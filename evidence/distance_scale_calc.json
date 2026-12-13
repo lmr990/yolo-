@@ -20,9 +20,13 @@
   "implication": "Forward x is a near-constant ~1.19 proportion independent of distance (systematic scale on z); lateral y has the same central bias but far larger scatter (fx/sampling pixel effects). Red3 has an extra ~8% forward inflation (likely sampling a farther surface/background).",
   "size_fallback_hypothesis": {
     "formula": "z = fy * cone_real_height / bbox_h  (node_yolo_detector.py:474)",
-    "approx": "if bbox_h ~ fy*H_real/x_true then z/x_true = H_param/H_real",
+    "approx": "if bbox_h ~ fy*H_box/x_true then z/x_true = H_param/H_box",
     "cone_height_param": 0.305,
+    "cone_height_measured": 0.28,
+    "cone_height_source": "user tape measure, 2026-12-13",
+    "ratio_if_box_equals_cone": 1.0893,
+    "note": "Pure cone-height gap explains only 8.9%; to reach 1.191 the YOLO box must span only ~0.2561 m of effective height (box ~2.4 cm shorter than the cone, e.g. bottom clipped). Otherwise remaining ~8.5% needs another source (SDK depth scale).",
     "cone_height_required_for_1_191": 0.2561,
-    "status": "mechanism valid but trigger (depth_size_fallback runtime value) unverified; must measure"
+    "status": "trigger (depth_size_fallback runtime value) still unverified; must measure"
   }
 }
