@@ -15,7 +15,6 @@ import time
 
 import numpy as np
 import rclpy
-from cv_bridge import CVBridge
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import CameraInfo, Image
@@ -28,7 +27,6 @@ WIN = 15  # centre window half-size -> 31x31 patch
 class DepthProbe(Node):
     def __init__(self) -> None:
         super().__init__("depth_probe")
-        self.bridge = CVBridge()
         self.info = None
         self.last_print = 0.0
         self.create_subscription(CameraInfo, INFO_TOPIC, self._on_info, 10)
@@ -43,7 +41,9 @@ class DepthProbe(Node):
         if now - self.last_print < 0.5:
             return
         self.last_print = now
-        depth = self.bridge.imgmsg_to_cv2(msg, desired_encoding="32FC1")
+        # 32FC1 single-channel float32 (metres); decode without cv_bridge.
+        depth = np.frombuffer(msg.data, dtype=np.float32).reshape(
+            msg.height, msg.width)
         h, w = depth.shape[:2]
         cy, cx = h // 2, w // 2
         patch = depth[max(0, cy - WIN):cy + WIN + 1,
